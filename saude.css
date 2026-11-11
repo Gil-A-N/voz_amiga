@@ -1,0 +1,18 @@
+.botao-ficha-saude {display:block;width:100%;min-height:48px;padding:14px 18px;border:0;border-radius:12px;background:#1688ef;color:#fff;font:inherit;font-weight:700;margin:16px 0;cursor:pointer;}
+#janelaFichaSaude {width:min(94vw,720px);max-width:min(94vw,720px);max-height:88vh;overflow:auto;}
+#formFichaSaude fieldset {border:1px solid #b8d5ed;border-radius:12px;padding:16px;margin:14px 0;min-width:0;}
+#formFichaSaude legend {font-weight:700;padding:0 6px;}
+#formFichaSaude label {line-height:1.5;}
+#formFichaSaude input:not([type=checkbox]),#formFichaSaude select,#formFichaSaude textarea {display:block;box-sizing:border-box;width:100%;min-height:48px;font:inherit;padding:10px 12px;color:#173b78;border:1px solid #87b9db;border-radius:10px;background:#fff;}
+#formFichaSaude textarea {resize:vertical;}
+#formFichaSaude .opcao-saude {display:flex;align-items:flex-start;gap:10px;padding:12px;}
+#formFichaSaude input[type=checkbox] {width:24px;height:24px;flex-shrink:0;margin:0;}
+#formFichaSaude button {min-height:44px;padding:10px 16px;border:1px solid #87b9db;border-radius:10px;background:#e7f4ff;color:#173b78;font:inherit;}
+#formFichaSaude #salvarFichaSaude {width:100%;background:#1688ef;color:white;font-weight:700;margin-top:16px;}
+#fichaSaudeFamiliar {overflow-wrap:anywhere;}
+#fichaSaudeFamiliar h4 {margin:20px 0 6px;}
+#fichaSaudeFamiliar p,#fichaSaudeFamiliar li {line-height:1.6;white-space:pre-wrap;}
+.resumo-ficha-saude {display:grid;grid-template-columns:minmax(130px,1fr) 2fr;gap:10px 16px;margin:16px 0;}
+.resumo-ficha-saude dt {font-weight:700;}
+.resumo-ficha-saude dd {margin:0;white-space:pre-wrap;}
+@media (max-width:550px){.resumo-ficha-saude {grid-template-columns:1fr;gap:5px;}.resumo-ficha-saude dd {margin-bottom:10px;}#formFichaSaude fieldset {padding:10px;}}

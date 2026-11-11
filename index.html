@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1688ef">
+  <title>Voz Amiga | EloPlay</title>
+  <link rel="icon" href="assets/eloplay-logo.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="conta.css">
+  <link rel="stylesheet" href="saude.css">
+  <link rel="stylesheet" href="missoes-personalizadas.css">
+  <style>
+    .menu-dialogo { border: 0; border-radius: 22px; width: min(92vw, 480px); max-height: 85vh; padding: 28px; color: #173b78; box-shadow: 0 20px 60px #10345e55; }
+    #responsavelRecompensa { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid #87b9db; border-radius: 10px; background: white; color: #173b78; font: inherit; }
+    .acoes-emergencia { display: grid; gap: 12px; }
+    .acoes-emergencia button, .acao-emergencia { display: block; padding: 16px; min-height: 52px; border: 0; border-radius: 12px; background: #b42318; color: white; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+    .acao-emergencia[aria-disabled="true"] { opacity: .6; }
+    #configContatoEmergencia summary { padding: 12px 0; cursor: pointer; font-weight: 700; }
+    .cartao-contato-emergencia { padding: 16px; margin: 12px 0; border: 2px solid #b8d5ed; border-radius: 14px; background: #f2f8ff; }
+    .cartao-contato-emergencia strong { display: block; font-size: 1.3rem; color: #173b78; overflow-wrap: anywhere; }
+    .cartao-contato-emergencia small { display: block; margin: 8px 0; font-size: 1rem; }
+    .cartao-contato-emergencia input { width: 24px; height: 24px; vertical-align: middle; }
+    #pedirAjudaSelecionados { width: 100%; min-height: 52px; padding: 14px; border: 0; border-radius: 12px; background: #b42318; color: white; font: inherit; font-weight: bold; margin: 12px 0; }
+    #pedidosContatosEmergencia a { display: block; padding: 14px; margin: 10px 0; border-radius: 12px; background: #17643b; color: white; font-weight: bold; text-decoration: none; }
+    #janelaAjuda { width: min(92vw, 680px); overflow-y: auto; }
+    .topico-ajuda { padding: 14px; margin: 12px 0; background: #edf8ff; border-radius: 12px; }
+    .topico-ajuda summary { cursor: pointer; font-weight: bold; line-height: 1.5; }
+    .topico-ajuda p { line-height: 1.6; }
+    .menu-dialogo button:disabled { opacity: .55; cursor: not-allowed; }
+    .menu-dialogo button:focus-visible, .menu-dialogo a:focus-visible { outline: 3px solid #173b78; outline-offset: 3px; }
+    .acoes-recompensa { flex-wrap: wrap; }
+    #janelaRedeApoio { width: min(92vw, 720px); overflow-y: auto; }
+    .pessoa-apoio, .pedido-apoio { padding: 16px; margin: 14px 0; border: 1px solid #b8d5ed; border-radius: 14px; background: #f2f8ff; }
+    .pessoa-apoio strong { font-size: 1.3rem; display: block; }
+    #janelaRedeApoio select { width:100%; min-height:44px; font:inherit; }
+    #janelaRedeApoio a { display: inline-block; padding:12px; margin:6px; color:#173b78; font-weight:bold; }
+    body.modo-apoio .grade-principal, body.modo-apoio .paisagem, body.modo-apoio #botaoEmergencia, body.modo-apoio #botaoVoz, body.modo-apoio #ouvirPerguntaVoz, body.modo-apoio #estadoMicrofone, body.modo-apoio #textoOuvidoVoz { display: none !important; }
+    .grade-apoio { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 14px; }
+    #painelFamiliar button { padding: 14px; min-height: 48px; border: 0; border-radius: 12px; background: #1688ef; color: white; font: inherit; font-weight: bold; cursor: pointer; }
+    #contatoPessoaPainel a { display: inline-block; padding: 12px; color: #173b78; font-weight: bold; }
+    [hidden] { display: none !important; }
+    .menu-dialogo::backdrop { background: #0d2c5588; }
+    .menu-dialogo h2 { margin: 0 0 12px; }
+    .menu-dialogo p { line-height: 1.5; }
+    .menu-dialogo label { display: block; margin: 9px 0; padding: 10px 12px; border-radius: 12px; background: #edf8ff; }
+    .menu-dialogo input[type=checkbox] { margin-right: 8px; }
+    .menu-dialogo button { cursor: pointer; }
+    .menu-dialogo .acoes-dialogo { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .menu-dialogo .acoes-dialogo button { border: 0; border-radius: 12px; padding: 10px 16px; background: #e9f4ff; color: #173b78; font-weight: 700; }
+    .menu-dialogo .acoes-dialogo button:last-child { background: #1688ef; color: white; }
+    .menu-dialogo .resumo-menu { padding: 14px; background: #edf8ff; border-radius: 12px; }
+  </style>
+
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+
+  <div class="aplicativo">
+    <aside class="menu-lateral">
+      <img class="logo" src="assets/eloplay-logo.png" alt="Logotipo EloPlay">
+
+      <nav class="menu">
+        <button id="abrirInicio" type="button" class="ativo"><span>⌂</span> Início</button>
+        <button id="abrirMenuMissoes" type="button"><span>🏆</span> Minhas Missões</button>
+        <button id="abrirRecompensas" type="button"><span>🎁</span> Recompensas</button>
+        <button id="abrirRedeApoio" type="button" aria-haspopup="dialog" aria-controls="janelaRedeApoio"><span>🤝</span> Rede de Apoio</button>
+        <button id="menuMimo" class="menu-exclusivo-apoio" type="button" hidden><span>💝</span> Mimo</button>
+        <button id="menuPedidosApoio" class="menu-exclusivo-apoio" type="button" hidden><span>🙋</span> Pedidos de ajuda</button>
+        <button id="menuRotinaApoio" class="menu-exclusivo-apoio" type="button" hidden><span>📋</span> Rotina compartilhada</button>
+        <button id="menuRecompensasApoio" class="menu-exclusivo-apoio" type="button" hidden><span>🎁</span> Recompensas combinadas</button>
+        <button id="abrirFamilia" type="button"><span>👥</span> Minha Família</button>
+        <div class="menu-fonte" role="group" aria-label="Tamanho da fonte">
+          <div class="titulo-fonte"><img class="icone-fonte" src="assets/redimensionar-fonte.png" alt=""> Fonte</div>
+          <div class="controles-fonte">
+            <button id="diminuirFonte" type="button" aria-label="Diminuir fonte">−</button>
+            <input id="controleFonte" type="range" min="90" max="160" step="10" value="100" aria-label="Tamanho da fonte">
+            <button id="aumentarFonte" type="button" aria-label="Aumentar fonte">+</button>
+          </div>
+        </div>
+        <button id="abrirConfiguracoes" type="button"><span>⚙️</span> Configurações</button>
+        <button id="abrirAjuda" type="button"><span>❔</span> Ajuda</button>
+      </nav>
+
+      <p class="incentivo">Você<br>consegue! ♡</p>
+    </aside>
+
+    <main class="conteudo">
+      <header class="cabecalho">
+        <div class="marca">
+          <!-- ALTERE AQUI O NOME E O SLOGAN -->
+          <h1>Voz Amiga</h1>
+        </div>
+
+        <button id="botaoVoz" class="botao-topo voz" type="button">
+          🔊 Ativar Voz Amiga<br>
+          <small>Lembretes, perguntas e comandos</small>
+        </button>
+
+        <button id="botaoEmergencia" class="botao-topo emergencia" type="button" aria-haspopup="dialog" aria-controls="janelaEmergencia">
+          ☎ Emergência<br>
+          <small>Toque se precisar</small>
+        </button>
+        <button id="abrirConta" class="botao-conta" type="button" aria-haspopup="dialog">
+          <span aria-hidden="true">👤</span> Criar conta
+        </button>
+      </header>
+
+      <p id="estadoMicrofone" role="status" aria-live="polite">Microfone desligado.</p>
+      <button id="ouvirPerguntaVoz" type="button">🎙️ Ouvir pergunta agora</button>
+      <p id="textoOuvidoVoz" role="status" aria-live="polite"></p>
+      <section id="painelFamiliar" hidden aria-labelledby="tituloPainelFamiliar">
+        <div class="pessoa-apoio"><p>🤝 Painel de familiar e cuidador</p><h2 id="tituloPainelFamiliar">Bem-vindo à sua rede de cuidado</h2><p id="pessoaAcompanhadaPainel">Carregando vínculo...</p><label for="selecionarPessoaApoio">Escolha a pessoa acompanhada</label><select id="selecionarPessoaApoio" style="width:100%;min-height:48px;font:inherit"></select><div id="contatoPessoaPainel"></div></div>
+        <section id="fichaSaudeFamiliar" class="pessoa-apoio" aria-labelledby="tituloSaudeFamiliar"><h3 id="tituloSaudeFamiliar">Informações importantes de saúde</h3><div id="conteudoSaudeFamiliar" aria-live="polite">Selecione uma pessoa acompanhada para consultar a ficha.</div></section>
+        <div class="grade-apoio">
+          <section class="pessoa-apoio"><h3>💝 Mimo</h3><p>Dê pontos extras como gesto de carinho e incentivo.</p><button id="darMimoPainel" type="button">Dar um mimo</button></section>
+          <section class="pessoa-apoio"><h3>🙋 Pedidos de ajuda</h3><p id="resumoPedidosPainel">Consulte os pedidos recebidos.</p><button id="verPedidosPainel" type="button">Ver pedidos e responder</button></section>
+          <section class="pessoa-apoio"><h3>📋 Rotina compartilhada</h3><p id="resumoRotinaPainel">A pessoa acompanhada escolhe o que compartilhar.</p><button id="verRotinaPainel" type="button">Ver missões e exames</button></section>
+          <section class="pessoa-apoio"><h3>🎁 Recompensas combinadas</h3><p id="resumoRecompensasPainel">Confira os combinados autorizados.</p><button id="verRecompensasPainel" type="button">Ver recompensas</button></section>
+        </div>
+        <p id="estadoPainelFamiliar" role="status" aria-live="polite"></p>
+        <p>Os pedidos e alertas são atualizados enquanto você estiver conectado ao servidor local. Confirme Vou ajudar para informar que viu o pedido.</p>
+      </section>
+      <section class="pessoa-apoio" id="mimosRecebidos" hidden><h3>💝 Mimos recebidos</h3><p id="totalMimos"></p><div id="listaMimos"></div></section>
+      <div class="grade-principal">
+  <div>
+    <section class="boas-vindas">
+      <div class="texto-boas-vindas">
+        <p id="dataAtual" class="data"></p>
+        <h2 id="boasVindasNome">Olá!</h2>
+        <p>
+          Que bom ter você aqui hoje.<br>
+          <strong id="quantidadeRestante">0 atividades</strong>
+          esperam por você.
+        </p>
+      </div>
+
+      <img
+        class="familia"
+        src="assets/familia-hero.png"
+        alt="Idosa acompanhada por sua família"
+      >
+    </section>
+
+          <section class="missoes">
+            <div class="titulo-missoes">
+              <div>
+                <h2>📍 Suas missões de hoje</h2>
+                <p>Conclua as atividades e conquiste seus pontos!</p>
+              </div>
+              <span id="contadorMissoes" class="etiqueta">0 missões restantes</span>
+            </div>
+
+            <!-- Os cartões são criados pelas missões definidas pelo usuário. -->
+            <div id="listaMissoes" class="lista-missoes"></div>
+          </section>
+        </div>
+
+        <aside class="coluna-direita">
+          <section class="cartao pontos">
+            <h3>⭐ Seus pontos hoje</h3>
+            <div class="numero-pontos"><b id="pontos">0</b> pts</div>
+            <div class="barra barra-com-status" id="barraDiaria" role="progressbar" aria-label="Pontos conquistados em relação ao total possível de hoje" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div id="progresso" class="progresso"></div><span id="statusDiario" class="texto-barra">Sem missões</span></div>
+            <div class="detalhes-pontos">
+              <span id="quantidadeConcluida">0 de 0 concluídas</span>
+              <span id="totalPontosDia">Total de pontos: 0 pts</span><p id="pontosPreservados" hidden></p>
+            </div>
+            <div class="pontos-acumulados">
+              <h4>Total de pontos até recompensa</h4>
+              <div class="data-recompensa"><span>Data da recompensa</span><strong id="dataRecompensa">—</strong></div>
+              <div class="barra barra-com-status" role="progressbar" id="progressoAcumuladoAcessivel" aria-label="Pontos acumulados até a recompensa" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div id="progressoAcumulado" class="progresso"></div><span id="statusAcumulado" class="texto-barra">Sem missões</span></div>
+              <div class="detalhes-pontos"><span id="textoPontosAcumulados">0 de 0 pts</span><span id="pontosFaltantes">Adicione missões</span></div>
+              <small id="previsaoPontos">0 dias planejados · 0 pts possíveis nas missões</small>
+            </div>
+          </section>
+
+          <section class="cartao recompensa">
+            <h3>🎁 Próxima recompensa</h3>
+            <div class="linha-cartao">
+              <span class="presente">🎁</span>
+              <div>
+                <strong id="nomeProximaRecompensa">Nenhuma recompensa cadastrada</strong><br>
+                <small id="textoRecompensa">Abra Recompensas para criar uma meta.</small>
+              </div>
+            </div>
+          </section>
+
+          <section class="cartao apoio">
+            <h3>👥 Rede de apoio</h3><button id="verRedeApoio" type="button">Ver minha rede de apoio</button>
+            <div class="linha-cartao">
+              <img src="assets/rede-apoio.png" alt="Rede de apoio">
+              <div>
+                <strong id="resumoRedeApoio">Sua rede de apoio</strong><br>
+                <small id="detalheRedeApoio">Abra Minha Família para criar um vínculo.</small>
+              </div>
+            </div>
+            <div id="situacaoApoio" class="situacao">Consulte suas missões</div>
+          </section>
+        </aside>
+      </div>
+
+      <section class="paisagem">
+        <div class="sol"></div>
+        <div>
+          <h2>Cuidar de você é uma linda jornada</h2>
+          <p>💛 Estamos juntos nessa!</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <section id="alertasFamiliaEmergencia" hidden aria-labelledby="tituloAlertasFamilia" style="padding:20px;margin:16px;border:3px solid #b42318;border-radius:16px;background:#fff0ed">
+    <h2 id="tituloAlertasFamilia">🆘 Alertas de emergência</h2><div id="listaAlertasFamilia" aria-live="polite"></div>
+  </section>
+  <dialog id="janelaEmergencia" class="menu-dialogo" aria-labelledby="tituloEmergencia">
+    <h2 id="tituloEmergencia">🆘 Precisa de ajuda?</h2>
+    <p id="estadoAlertaLocalizacao" role="status" aria-live="polite"></p>
+    <button id="reenviarAlertaLocalizacao" type="button">📍 Enviar alerta com minha localização</button>
+    <p>A localização será compartilhada com todos os familiares e cuidadores vinculados. Eles precisam estar com o aplicativo aberto no mesmo servidor.</p>
+    <p id="resumoContatoEmergencia"></p>
+    <label for="escolherContatoEmergencia">Quem você quer contatar?</label>
+    <select id="escolherContatoEmergencia" style="width:100%;min-height:48px;font:inherit;margin-bottom:16px"></select>
+    <p>Marque as pessoas para quem deseja pedir ajuda.</p>
+    <div id="listaContatosEmergencia"></div>
+    <button id="pedirAjudaSelecionados" type="button">🆘 Pedir ajuda aos contatos selecionados</button>
+    <div id="pedidosContatosEmergencia" role="region" aria-label="Mensagens para os contatos selecionados"></div>
+    <div class="acoes-emergencia">
+      <a id="ligarContatoEmergencia" class="acao-emergencia">📞 Ligar para o contato escolhido</a>
+      <button id="avisarFamilia" type="button">💬 Abrir WhatsApp do contato</button>
+      <button id="ouvirEmergencia" type="button">🔊 Ouvir orientação</button>
+    </div>
+    <p>O pedido abre uma mensagem no WhatsApp. Toque em Enviar no WhatsApp para enviá-la.</p>
+    <p id="estadoEmergencia" role="status" aria-live="polite"></p>
+    <details id="configContatoEmergencia"><summary>Adicionar contato</summary>
+      <form id="formContatoEmergencia" class="form-nova-missao">
+        <label for="nomeContatoEmergencia">Nome do familiar ou cuidador</label>
+        <input id="nomeContatoEmergencia" maxlength="80" required autocomplete="name">
+        <label for="telefoneContatoEmergencia">Telefone com DDD</label>
+        <input id="telefoneContatoEmergencia" type="tel" maxlength="25" required placeholder="Ex.: (31) 99999-9999" autocomplete="tel">
+        <button id="salvarContatoEmergencia" type="submit">Adicionar contato</button><button id="cancelarEdicaoContato" type="button" hidden>Cancelar edição</button>
+      </form>
+    </details>
+    <p>Em uma emergência médica, ligue para o <strong>SAMU 192</strong>.</p>
+    <div class="acoes-dialogo"><button id="fecharEmergencia" type="button">Fechar</button></div>
+  </dialog>
+
+  <dialog id="janelaMissoes" class="menu-dialogo" aria-labelledby="tituloJanelaMissoes">
+    <h2 id="tituloJanelaMissoes">Minhas missões</h2>
+    <p>Planeje missões para hoje e os próximos 14 dias. Escolha uma data ou um intervalo; as missões aparecem nos dias selecionados.</p>
+    <form id="formNovaMissao" class="form-nova-missao">
+      <label for="nomeNovaMissao">Nome da missão</label>
+      <input id="nomeNovaMissao" name="nome" type="text" maxlength="60" required placeholder="Ex.: Café da manhã" list="sugestoesMissoes">
+      <datalist id="sugestoesMissoes"><option value="Café da manhã"><option value="Lanche da manhã"><option value="Almoço"><option value="Lanche da tarde"><option value="Jantar"><option value="Ceia"><option value="Medicamento"><option value="Exercícios"><option value="Beber água"><option value="Exames"></datalist>
+      <div id="camposMedicamento" class="campos-detalhe-missao" hidden>
+        <label for="nomeMedicamento">Nome do medicamento</label>
+        <input id="nomeMedicamento" type="text" maxlength="80" placeholder="Digite o nome do medicamento" disabled>
+        <label for="dosagemMedicamento">Dosagem indicada para você</label>
+        <input id="dosagemMedicamento" type="text" maxlength="60" placeholder="Digite a dosagem informada a você" disabled>
+      </div>
+      <div id="campoDetalheAtividade" class="campos-detalhe-missao" hidden>
+        <label id="rotuloDetalheAtividade" for="detalheAtividade">O que será feito?</label>
+        <input id="detalheAtividade" type="text" maxlength="120" placeholder="Descreva a atividade" disabled>
+      </div>
+      <div id="camposExames" class="campos-detalhe-missao" hidden>
+        <label for="descricaoExame">Qual exame será feito?</label>
+        <input id="descricaoExame" type="text" maxlength="120" placeholder="Ex.: exame de sangue" disabled>
+        <div id="fotosExameExistentes" class="fotos-exame-existentes" hidden></div>
+      </div>
+      <label for="horaNovaMissao">Horário</label>
+      <input id="horaNovaMissao" name="hora" type="time" required>
+      <div class="datas-missao">
+        <div><label for="inicioNovaMissao">Data inicial</label><input id="inicioNovaMissao" name="inicio" type="date" required></div>
+        <div><label for="fimNovaMissao">Data final</label><input id="fimNovaMissao" name="fim" type="date" required></div>
+      </div>
+      <small>Para uma missão de um dia, escolha a mesma data nos dois campos.</small>
+      <button id="salvarNovaMissao" type="submit">Adicionar missão</button>
+      <button id="cancelarEdicaoMissao" type="button" hidden>Cancelar edição</button>
+    </form>
+    <label class="rotulo-planejamento" for="diaPlanejamento">Ver missões do dia</label>
+    <input id="diaPlanejamento" class="dia-planejamento" type="date">
+    <p id="resumoPlanejamento" class="resumo-planejamento" aria-live="polite"></p>
+    <h3 id="tituloMissoesDia">Missões do dia</h3>
+    <div id="listaEdicaoMissoes" class="lista-edicao-missoes" aria-live="polite"></div>
+    <p id="mensagemMissao" role="status" aria-live="polite"></p>
+    <div class="acoes-dialogo"><button id="fecharMenuMissoes" type="button">Fechar</button></div>
+  </dialog>
+
+  <dialog id="janelaConcluirExame" class="menu-dialogo" aria-labelledby="tituloConcluirExame">
+    <h2 id="tituloConcluirExame">Concluir exame</h2>
+    <p id="descricaoConcluirExame"></p>
+    <form id="formConcluirExame" class="form-nova-missao">
+      <label for="fotosConclusaoExame">Adicionar fotos do exame (opcional)</label>
+      <input id="fotosConclusaoExame" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+      <small id="limiteFotosConclusao">Até 5 fotos JPEG, PNG ou WebP, com no máximo 5 MB cada. Fotos da conta são guardadas no servidor; fotos do visitante ficam neste navegador.</small>
+      <p id="mensagemConclusaoExame" role="status" aria-live="polite"></p>
+      <button id="confirmarConclusaoExame" type="submit">Confirmar conclusão</button>
+      <button id="cancelarConclusaoExame" type="button">Cancelar</button>
+    </form>
+  </dialog>
+
+  <dialog id="janelaRecompensas" class="menu-dialogo" aria-labelledby="tituloRecompensas">
+    <h2 id="tituloRecompensas">🎁 Recompensas</h2>
+    <p>Escolha a recompensa, a data e quantos pontos serão necessários. Você pode cadastrar várias.</p>
+    <div class="resumo-menu"><strong>Seus pontos hoje: <span id="pontosMenu">0</span></strong></div>
+    <form id="formRecompensa" class="form-nova-missao">
+      <label for="nomeRecompensa">Qual será a recompensa?</label>
+      <input id="nomeRecompensa" type="text" maxlength="80" required placeholder="Ex.: Sessão de filme em família">
+      <label for="diaRecompensa">Dia da recompensa</label>
+      <input id="diaRecompensa" type="date" required>
+      <label for="metaRecompensa">Pontos exigidos</label>
+      <input id="metaRecompensa" type="number" min="0.5" step="0.5" required placeholder="Ex.: 70">
+      <label for="responsavelRecompensa">Vincular familiar ou cuidador à recompensa</label>
+      <select id="responsavelRecompensa" aria-describedby="orientacaoResponsavelRecompensa"><option value="">Sem familiar ou cuidador vinculado</option></select>
+      <p id="orientacaoResponsavelRecompensa" role="status">Vincule um familiar ou cuidador em Minha Família para escolhê-lo aqui.</p>
+      <label for="punicaoRecompensa">Punição se a pessoa não cumprir o combinado (opcional)</label>
+      <input id="punicaoRecompensa" type="text" maxlength="200" placeholder="Ex.: Pagar R$ 20 ou oferecer outro passeio">
+      <small>Defina o combinado com a pessoa. O aplicativo registra a punição; não faz cobranças.</small>
+      <button id="salvarRecompensa" type="submit">Adicionar recompensa</button>
+      <button id="cancelarEdicaoRecompensa" type="button" hidden>Cancelar edição</button>
+      <p id="mensagemRecompensa" role="status" aria-live="polite"></p>
+    </form>
+    <h3>Recompensas cadastradas</h3>
+    <div id="listaRecompensas" class="lista-recompensas"></div>
+    <div class="acoes-dialogo"><button type="button" data-fechar="janelaRecompensas">Fechar</button></div>
+  </dialog>
+
+  <dialog id="janelaRedeApoio" class="menu-dialogo" aria-labelledby="tituloRedeApoio">
+    <h2 id="tituloRedeApoio">🤝 Rede de Apoio</h2>
+    <p>Converse com as pessoas vinculadas, combine recompensas e peça ajuda. Os pedidos aparecem nas contas abertas neste servidor local.</p>
+    <p id="estadoRedeApoio" role="status" aria-live="polite"></p>
+    <div id="pessoasRedeApoio"></div>
+    <form id="formPedidoApoio" class="form-nova-missao" hidden>
+      <h3>🙋 Pedir ajuda no dia a dia</h3>
+      <label for="tipoPedidoApoio">Preciso de ajuda com</label><select id="tipoPedidoApoio"><option>Companhia</option><option>Transporte para exame</option><option>Compras</option><option>Ajuda com o aplicativo</option><option>Outro</option></select>
+      <label for="destinatarioPedidoApoio">Para quem?</label><select id="destinatarioPedidoApoio"></select>
+      <label for="mensagemPedidoApoio">Detalhes do pedido</label><input id="mensagemPedidoApoio" maxlength="300" placeholder="Ex.: Preciso de companhia amanhã à tarde">
+      <button id="enviarPedidoApoio" type="submit">Enviar pedido aos vinculados</button>
+    </form>
+    <h3>🏆 Recompensas combinadas</h3><div id="recompensasRedeApoio"></div>
+    <div id="dadosCompartilhadosApoio"></div>
+    <h3>🆘 Histórico de pedidos e respostas</h3><div id="historicoRedeApoio"></div>
+    <div class="acoes-dialogo"><button id="atualizarRedeApoio" type="button">Atualizar</button><button type="button" data-fechar="janelaRedeApoio">Fechar</button></div>
+  </dialog>
+  <dialog id="janelaFamilia" class="menu-dialogo" aria-labelledby="tituloFamilia">
+    <h2 id="tituloFamilia">👥 Minha Família</h2>
+    <p>Os vínculos permitem escolher responsáveis pelas recompensas e receber alertas de emergência neste servidor. A rotina de missões não é compartilhada automaticamente.</p>
+    <p id="estadoFamilia" role="status" aria-live="polite">Entre na sua conta para ver os vínculos.</p>
+    <div id="painelUsuarioFamilia" hidden>
+      <p>Compartilhe este código somente com o familiar ou cuidador que deseja vincular.</p>
+      <div class="resumo-menu codigo-familia"><strong id="codigoFamilia">Nenhum código gerado</strong><button id="gerarCodigoFamilia" type="button">Gerar código</button><button id="copiarCodigoFamilia" type="button" hidden>📋 Copiar código</button></div>
+      <p id="mensagemCodigoFamilia" role="status" aria-live="polite"></p>
+      <h3>Familiares e cuidadores vinculados</h3>
+      <div id="listaFamiliares" class="lista-familiares"></div>
+    </div>
+    <div id="painelApoioFamilia" hidden>
+      <p id="pessoaVinculada">Nenhuma pessoa vinculada.</p>
+      <form id="formVincularFamilia" class="form-nova-missao">
+        <p>Vincular outra pessoa: informe o código dela. Os vínculos anteriores serão mantidos.</p><label for="vinculoNovaPessoa">Seu parentesco ou vínculo com esta pessoa</label><select id="vinculoNovaPessoa"><option value="cuidador">Cuidador(a)</option><option value="filha-filho">Filha ou filho</option><option value="neta-neto">Neta ou neto</option><option value="conjuge">Cônjuge</option><option value="outro">Outro</option></select><label for="codigoVincularFamilia">Código de convite recebido</label>
+        <input id="codigoVincularFamilia" maxlength="32" autocomplete="off" required placeholder="Digite o código da pessoa">
+        <button type="submit">Vincular minha conta</button>
+      </form>
+    </div>
+    <div class="acoes-dialogo"><button type="button" data-fechar="janelaFamilia">Fechar</button></div>
+  </dialog>
+
+  <dialog id="janelaConfiguracoes" class="menu-dialogo" aria-labelledby="tituloConfiguracoes">
+    <h2 id="tituloConfiguracoes">⚙️ Configurações</h2>
+    <p>Ative <strong>Voz Amiga</strong> para receber lembretes e usar comandos. Diga <strong>Voz Amiga</strong> e pergunte: “Quantas missões estão pendentes?”, “Que horas são?”, “Qual meu próximo medicamento?” “Qual meu exercício de hoje?”, “Quantos pontos faltam para minha recompensa?” ou “Concluí a missão de beber água”. Permita o microfone quando o navegador solicitar. O reconhecimento pode usar o serviço online do navegador.</p>
+    <p id="estadoVoz" role="status" aria-live="polite">Ative os lembretes pelo botão de voz. Mantenha o aplicativo aberto e o áudio ligado.</p>
+    <section class="ajuste-brilho" role="group" aria-label="Brilho do aplicativo">
+      <h3>☀️ Brilho</h3>
+      <div class="controles-brilho">
+        <button id="diminuirBrilho" type="button" aria-label="Diminuir brilho">−</button>
+        <input id="controleBrilho" type="range" min="70" max="130" step="10" value="100" aria-label="Brilho do aplicativo">
+        <button id="aumentarBrilho" type="button" aria-label="Aumentar brilho">+</button>
+      </div>
+    </section>
+    <section class="alterar-senha-config">
+      <button id="abrirAlterarSenha" type="button" aria-expanded="false" aria-controls="formAlterarSenha">🔒 Alterar senha</button>
+      <form id="formAlterarSenha" class="form-nova-missao" hidden>
+        <label for="senhaAtualConfig">Senha atual</label>
+        <input id="senhaAtualConfig" type="password" autocomplete="current-password" required>
+        <label for="novaSenhaConfig">Nova senha</label>
+        <input id="novaSenhaConfig" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+        <label for="confirmarSenhaConfig">Confirmar nova senha</label>
+        <input id="confirmarSenhaConfig" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+        <button id="confirmarAlterarSenha" type="submit">Salvar nova senha</button>
+      </form>
+      <p id="mensagemAlterarSenha" role="status" aria-live="polite"></p>
+    </section>
+    <div class="acoes-dialogo"><button type="button" data-fechar="janelaConfiguracoes">Fechar</button></div>
+  </dialog>
+
+  <dialog id="janelaAjuda" class="menu-dialogo" aria-labelledby="tituloAjuda">
+    <h2 id="tituloAjuda">❔ Ajuda</h2>
+    <div class="acoes-dialogo" style="justify-content:flex-start;flex-wrap:wrap;margin-bottom:16px"><button id="lerInformacoesAjuda" type="button">🔊 Ler informações</button><button id="pararLeituraAjuda" type="button" disabled>⏹️ Parar leitura</button></div>
+    <p id="estadoLeituraAjuda" role="status" aria-live="polite">Escolha um assunto ou ouça todas as informações.</p>
+    <div id="conteudoAjuda">
+<details class="topico-ajuda"><summary>Primeiros passos</summary><p>Crie sua conta ou use Entrar. Abra Minhas Missões para cadastrar suas atividades. Confira a rotina do dia na página inicial. Use Sair da conta ao terminar em um computador compartilhado.</p></details>
+<details class="topico-ajuda"><summary>Minhas Missões</summary><p>Escolha o tipo, preencha o nome, o horário e as datas. Informe os detalhes solicitados, como medicamento e dosagem, exercício ou quantidade de água. Use Editar ou Remover para mudar sua rotina. A página inicial mostra as missões do dia.</p></details>
+<details class="topico-ajuda"><summary>Concluir e fotos de exames</summary><p>Depois de realizar uma atividade, clique em Concluir ou diga à Voz Amiga que concluiu a missão. Se marcou por engano, use Concluída · Desfazer. Você pode adicionar fotos ao concluir exames pelo botão. A conclusão por voz não adiciona fotos. Missões de dias anteriores não podem ser concluídas.</p></details>
+<details class="topico-ajuda"><summary>Pontos</summary><p>Exames valem 30 pontos; refeições, 20; medicamentos, 25; exercícios, 10; beber água, 5. A partir de 30 minutos de atraso, a missão vale metade dos pontos. Acompanhe os pontos e o progresso na página inicial.</p></details>
+<details class="topico-ajuda"><summary>Recompensas e responsável</summary><p>Em Recompensas, informe a descrição, a data e a meta de pontos. Escolha quem vai oferecer a recompensa entre os familiares e cuidadores vinculados. Você também pode usar Vincular familiar ou cuidador em uma recompensa já cadastrada. Clique em Salvar alterações para confirmar. É possível cadastrar várias recompensas.</p></details>
+<details class="topico-ajuda"><summary>Punição combinada</summary><p>Você pode definir uma punição opcional caso a pessoa não cumpra a recompensa, por exemplo, pagar um valor ou oferecer outro passeio. Combine isso com a pessoa. A partir da data da recompensa, com a meta de pontos alcançada, use Não cumpriu o combinado. Depois, marque Punição cumprida/paga quando ela cumprir. Os registros podem ser desfeitos. O aplicativo não realiza cobranças nem transfere dinheiro.</p></details>
+<details class="topico-ajuda"><summary>Minha Família</summary><p>Entre na conta de usuário e abra Minha Família. Gere e copie seu código. O familiar ou cuidador deve informar esse código na própria conta e escolher o parentesco. Confira os nomes e parentescos na lista. Na Rede de Apoio, escolha quem pode consultar missões, informações de exames e recompensas. Clique em Salvar contato e permissões no cartão da pessoa. As fotos continuam neste navegador.</p></details>
+<details class="topico-ajuda"><summary>Contatos de emergência</summary><p>Abra Emergência e use Adicionar contato para salvar nome e telefone com DDD. Repita para cadastrar várias pessoas. Os nomes aparecem com a inicial maiúscula. O parentesco aparece quando o nome corresponde a uma única pessoa vinculada em Minha Família. Use Editar ou Remover nos cartões. Cadastrar um telefone não cria um vínculo de conta em Minha Família.</p></details>
+<details class="topico-ajuda"><summary>Ligação e WhatsApp</summary><p>Escolha um contato para ligar. A chamada deve ser confirmada no aplicativo de telefone; no computador, é necessário um aplicativo compatível. Para pedir ajuda a várias pessoas, marque os cartões e clique em Pedir ajuda aos contatos selecionados. Abra cada conversa e confirme o envio no WhatsApp. O aplicativo não confirma o envio ou a entrega das mensagens. Fechar fecha a tela; não desfaz mensagens ou alertas já registrados.</p></details>
+<details class="topico-ajuda"><summary>Alerta de emergência e localização</summary><p>Ao abrir Emergência na conta de usuário, o aplicativo pede permissão para obter a localização e registra um alerta para todos os familiares e cuidadores vinculados. Se não conseguir obter a localização, registra o pedido sem ela. As contas vinculadas veem nome, horário e um link para o mapa, quando disponível. A localização corresponde ao momento do pedido e pode ser aproximada. Os destinatários precisam estar com o aplicativo aberto e conectados ao mesmo servidor local. Esta versão não envia notificações para celulares com o aplicativo fechado. Na Rede de Apoio, os vinculados podem confirmar Vou ajudar, e você acompanha a resposta no histórico. Registrar um alerta não confirma que alguém já o viu. Use o botão Enviar alerta com minha localização para tentar novamente; há um intervalo mínimo de 30 segundos entre alertas.</p></details>
+<details class="topico-ajuda"><summary>Voz Amiga</summary><p>Clique em Ativar Voz Amiga para ligar os lembretes e comandos. Permita o microfone e mantenha o aplicativo aberto e o áudio ligado. Diga Voz Amiga e faça a pergunta, ou use Ouvir pergunta agora. Exemplos: Que horas são? Quantas missões estão pendentes? Qual meu próximo medicamento? Qual meu exercício de hoje? Quantos pontos faltam para minha recompensa? Para concluir, diga: Voz Amiga, concluí a missão de beber água. Se houver várias pendentes com o mesmo nome, informe o horário solicitado. Missões já concluídas não recebem pontos novamente. Diga Voz Amiga, preciso de ajuda para abrir Emergência e registrar o alerta aos vinculados. Você também pode dizer: Abrir Rede de Apoio, Abrir Ajuda, Abrir Recompensas, Quem vai oferecer minha recompensa? ou Qual a punição da recompensa? Clique novamente em Voz Amiga para desligar os lembretes e o microfone.</p></details>
+<details class="topico-ajuda"><summary>Resolver problemas de voz</summary><p>Confira o volume, o microfone e a permissão deste site no navegador. Clique em Ouvir pergunta agora e confira o texto Ouvi. O reconhecimento pode precisar de internet. Se o navegador não oferecer reconhecimento de voz, use os botões do aplicativo. Os lembretes dependem do aplicativo aberto.</p></details>
+<details class="topico-ajuda"><summary>Fonte, brilho e senha</summary><p>Use a barra de Fonte ou os botões menos e mais para ajustar o texto. Em Configurações, ajuste o Brilho e use Alterar senha para informar sua senha atual e confirmar a nova. Os ajustes de fonte e brilho ficam salvos neste navegador.</p></details>
+<details class="topico-ajuda"><summary>Onde ficam os dados e como atualizar</summary><p>As contas e os alertas ficam no servidor local, na pasta dados. Missões, histórico e recompensas têm uma cópia neste navegador e são sincronizados com o servidor quando você entra. Fotos da conta são guardadas no servidor. Confira a mensagem de sincronização antes de trocar de navegador. Contatos de emergência cadastrados manualmente e preferências continuam locais. Preserve a pasta dados e evite limpar os dados do navegador. Ao atualizar, substitua os arquivos na pasta do aplicativo com os nomes sem números entre parênteses. Reinicie o servidor com node server.js se o arquivo server.js mudou. Abra http://127.0.0.1:3000 e pressione Control mais F5 para atualizar a página.</p></details>
+<details class="topico-ajuda"><summary>Acompanhar várias pessoas</summary><p>Na conta de familiar ou cuidador, abra Pessoa acompanhada e informe o código de cada usuário, escolhendo seu vínculo com ele. Os vínculos anteriores são mantidos. No Painel de cuidado, use Escolha a pessoa acompanhada para consultar a rotina, pedidos e recompensas de cada pessoa e enviar um mimo ao destinatário selecionado. As permissões são individuais. Alertas de emergência dos vinculados continuam aparecendo enquanto o aplicativo estiver aberto.</p></details><details class="topico-ajuda"><summary>Mimo: pontos de carinho</summary><p>Na conta do familiar ou cuidador vinculado, abra Mimo, escolha de 1 a 1.000 pontos e envie uma mensagem opcional. Os pontos ficam registrados e entram no total para recompensas da pessoa acompanhada, sem concluir missões ou alterar os pontos da rotina diária. Mantenha o aplicativo conectado para atualizar o saldo.</p></details><details class="topico-ajuda"><summary>Tela do familiar ou cuidador</summary><p>Ao entrar com uma conta de familiar ou cuidador, você verá uma tela própria com pessoa acompanhada, pedidos, rotina compartilhada e recompensas combinadas. Use Pedidos de ajuda para confirmar Vou ajudar. Missões, exames e recompensas só aparecem quando autorizados pelo usuário. Os menus para criar missões e recompensas pertencem à conta de usuário. Use Pessoa acompanhada para vincular sua conta pelo código.</p></details><details class="topico-ajuda"><summary>Rede de Apoio</summary><p>Veja cartões com nome e parentesco. O campo Meu telefone para a rede de apoio é para o seu número com DDD: os vinculados poderão ligar ou abrir seu WhatsApp. Cadastre o telefone de cada familiar no cartão dele. Defina o contato principal, cadastre telefones e use Ligar ou WhatsApp. Envie pedidos de companhia, transporte, compras ou ajuda com o aplicativo a todos ou a uma pessoa. Os familiares podem clicar em Vou ajudar; a resposta aparece no histórico. Escolha por pessoa quem pode consultar suas missões, informações de exames e recompensas. Salve as permissões. O resumo compartilhado é atualizado enquanto a conta de usuário estiver aberta; fotos de exames não são compartilhadas. As contas precisam acessar o mesmo servidor local.</p></details></div><details class="topico-ajuda"><summary>Mostrar e redefinir senha</summary><p>Na entrada, use Mostrar e Ocultar para conferir sua senha. Após quatro tentativas incorretas para o mesmo e-mail, aparece Redefinir senha. Informe o e-mail cadastrado e solicite o link. O envio depende de uma conta remetente configurada pelo responsável pelo aplicativo. Abra o link no mesmo computador com o servidor funcionando. Ele vale por 30 minutos e só pode ser usado uma vez. Escolha a nova senha, confirme e entre novamente.</p></details><details class="topico-ajuda"><summary>Ficha de saúde</summary><p>Em Minha conta, abra Minha ficha de saúde para informar idade, tipo sanguíneo, condições de saúde, marcapasso, medicamentos contínuos e medicamentos em uso no momento. Informe nome e dosagem de cada medicamento. O preenchimento não cria missões nem lembretes. Marque a permissão de compartilhamento e salve para que os familiares ou cuidadores vinculados consultem a ficha ao selecionar seu nome no painel. Você pode retirar a permissão e salvar a qualquer momento.</p></details><div class="acoes-dialogo"><button type="button" data-fechar="janelaAjuda">Fechar</button></div></dialog>
+
+  <dialog id="janelaConta" class="menu-dialogo conta-dialogo" aria-labelledby="tituloConta">
+    <button type="button" id="fecharConta" class="fechar-conta" aria-label="Fechar cadastro">×</button>
+    <h2 id="tituloConta">Criar conta</h2>
+    <p id="subtituloConta" class="subtitulo-conta">Vamos começar com seus dados básicos</p>
+    <button id="abrirFichaSaude" type="button" class="botao-ficha-saude" hidden>Minha ficha de saúde</button>
+    <form id="formConta">
+      <fieldset class="tipo-conta">
+        <legend class="sr-only">Como deseja usar o aplicativo?</legend>
+        <label class="tipo-opcao"><input type="radio" name="tipoConta" value="usuario" checked><span class="tipo-icone" aria-hidden="true">👤</span><strong>Vou fazer as missões</strong><small>Quero cuidar da minha saúde e bem-estar</small></label>
+        <label class="tipo-opcao"><input type="radio" name="tipoConta" value="familiar"><span class="tipo-icone" aria-hidden="true">👥</span><strong>Sou familiar ou cuidador</strong><small>Quero me vincular a alguém</small></label>
+      </fieldset>
+      <div class="campo-conta"><label for="contaNome">Nome completo</label><input id="contaNome" name="nome" type="text" autocomplete="name" placeholder="Digite seu nome completo" required></div>
+      <div class="campos-lado-a-lado">
+        <div class="campo-conta"><label for="contaSexo">Sexo <span class="opcional">(opcional)</span></label><select id="contaSexo" name="sexo"><option value="">Selecione</option><option>Feminino</option><option>Masculino</option><option>Outro</option><option>Prefiro não informar</option></select></div>
+        <div class="campo-conta"><label for="contaIdade">Idade <span class="opcional">(opcional)</span></label><input id="contaIdade" name="idade" type="number" min="1" max="120" inputmode="numeric" placeholder="Ex.: 68" aria-describedby="idadeUnidade"><span id="idadeUnidade" class="unidade-idade">anos</span></div>
+      </div>
+      <div class="campo-conta"><label for="contaEmail">E-mail</label><input id="contaEmail" name="email" type="email" autocomplete="email" placeholder="exemplo@email.com" required></div>
+      <div class="campo-conta"><label for="contaSenha">Senha</label><div class="senha-linha"><input id="contaSenha" name="senha" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Crie uma senha com ao menos 8 caracteres" required><button id="mostrarSenha" type="button" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div></div>
+      <div id="camposUsuario">
+        <div class="campo-conta"><label for="contaApelido">Como prefere ser chamado(a)? <span class="opcional">(opcional)</span></label><input id="contaApelido" name="apelido" type="text" autocomplete="nickname" placeholder="Nome de preferência"></div>
+        <p class="apoio-opcional">Você poderá adicionar um familiar depois.</p>
+        <p class="privacidade-conta">O vínculo permite consultar informações autorizadas e alertas neste servidor. O familiar precisa manter o aplicativo aberto.</p>
+      </div>
+      <div id="camposFamiliar" hidden>
+        <div class="campo-conta"><label for="contaVinculo">Vínculo com a pessoa</label><select id="contaVinculo" name="vinculo" disabled><option value="">Selecione o vínculo</option><option value="filha-filho">Filha ou filho</option><option value="neta-neto">Neta ou neto</option><option value="conjuge">Cônjuge</option><option value="cuidador">Cuidador(a)</option><option value="outro">Outro</option></select></div>
+        <div class="campo-conta"><label for="contaConvite">Código de convite <span class="opcional">(opcional)</span></label><div class="convite-linha"><input id="contaConvite" name="convite" type="text" maxlength="32" autocomplete="off" placeholder="Digite o código recebido" disabled><button type="button" id="conectarDepois">Conectar depois</button></div></div>
+        <p class="autorizacao-conta">A pessoa acompanhada compartilha o código para autorizar o vínculo. Avisos automáticos ainda não estão disponíveis.</p>
+        <p class="avisos-conta">Você poderá usar o código no cadastro ou depois em Minha Família.</p>
+      </div>
+      <button id="enviarConta" class="enviar-conta" type="submit">Criar minha conta</button>
+      <p class="entrar-conta">Já tenho conta · <button type="button" id="entrarConta">Entrar</button></p>
+    </form>
+    <button id="sairConta" class="botao-sair" type="button" hidden>Sair da conta</button>
+    <p id="mensagemConta" class="mensagem-conta" role="status" aria-live="polite" hidden></p>
+  </dialog>
+
+  <dialog id="janelaEntrar" class="menu-dialogo conta-dialogo" aria-labelledby="tituloEntrar">
+    <button id="fecharEntrar" class="fechar-conta" type="button" aria-label="Fechar">×</button>
+    <h2 id="tituloEntrar">Entrar na conta</h2>
+    <form id="formEntrar" class="form-entrar">
+      <label for="emailEntrar">E-mail</label>
+      <input id="emailEntrar" type="email" autocomplete="username" required>
+      <label for="senhaEntrar">Senha</label>
+      <div class="senha-linha"><input id="senhaEntrar" type="password" autocomplete="current-password" maxlength="128" required><button id="mostrarSenhaEntrar" type="button" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div>
+      <label class="manter-conectado" for="manterConectado"><input id="manterConectado" type="checkbox"> Manter conectado</label>
+      <button id="enviarEntrar" class="enviar-conta" type="submit">Entrar</button>
+      <p id="mensagemEntrar" class="mensagem-conta" role="status" aria-live="polite" hidden></p>
+    </form>
+    <section id="painelRedefinirSenha" hidden aria-labelledby="tituloPedirRedefinicao">
+      <h3 id="tituloPedirRedefinicao">Redefinir senha</h3>
+      <p>Não conseguiu entrar? Solicite um link para o e-mail cadastrado.</p>
+      <form id="formPedirRedefinicao"><label for="emailRedefinicao">E-mail cadastrado</label><input id="emailRedefinicao" type="email" autocomplete="email" maxlength="254" required><button id="enviarLinkRedefinicao" class="enviar-conta" type="submit">Enviar link de redefinição</button></form>
+      <p id="estadoPedirRedefinicao" role="status" aria-live="polite"></p>
+    </section>
+  </dialog>
+
+  <dialog id="janelaMimo" class="menu-dialogo" aria-labelledby="tituloMimo"><h2 id="tituloMimo">💝 Mimo</h2><p id="destinoMimo"></p><p>Os pontos extras contam para as recompensas. Eles não concluem missões.</p><form id="formMimo"><label for="pontosMimo">Quantos pontos deseja dar?</label><input id="pontosMimo" type="number" min="1" max="1000" step="1" value="10" required><label for="mensagemMimo">Mensagem de carinho (opcional)</label><input id="mensagemMimo" maxlength="200" placeholder="Parabéns pelo seu esforço!"><button id="enviarMimo" type="submit">Dar pontos</button></form><p id="estadoMimo" role="status" aria-live="polite"></p><button id="fecharMimo" type="button">Fechar</button></dialog>
+<dialog id="janelaFichaSaude" class="menu-dialogo" aria-labelledby="tituloFichaSaude">
+  <h2 id="tituloFichaSaude">Minha ficha de saúde</h2>
+  <p>Preencha com as informações que você conhece. Você pode atualizar esta ficha quando precisar.</p>
+  <p>Os medicamentos informados aqui não criam lembretes automaticamente. Para receber avisos, cadastre uma missão de medicamento.</p>
+  <p id="estadoFichaSaude" role="status" aria-live="polite"></p>
+  <form id="formFichaSaude">
+    <fieldset id="camposFichaSaude" disabled>
+      <legend>Informações pessoais e de saúde</legend>
+      <label for="saudeIdade">Idade em anos</label><input id="saudeIdade" type="number" min="1" max="120" step="1" placeholder="Deixe em branco se não souber">
+      <label for="saudeTipoSanguineo">Tipo sanguíneo</label><select id="saudeTipoSanguineo"><option value="naoInformado">Não sei informar</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+      <label for="saudeMarcapasso">Você tem marcapasso?</label><select id="saudeMarcapasso"><option value="naoInformado">Não informado ou não sei</option><option value="sim">Sim</option><option value="nao">Não</option></select>
+      <label for="saudeCondicoesEstado">Você tem alguma condição de saúde?</label><select id="saudeCondicoesEstado"><option value="naoInformado">Não informado ou não sei</option><option value="sim">Sim</option><option value="nao">Não</option></select>
+      <div id="grupoCondicoesSaude" hidden><p>Marque as condições que deseja informar</p><label class="opcao-saude"><input type="checkbox" name="condicaoSaude" value="Diabetes"> Diabetes</label><label class="opcao-saude"><input type="checkbox" name="condicaoSaude" value="Hipertensão (pressão alta)"> Hipertensão (pressão alta)</label><label class="opcao-saude"><input type="checkbox" name="condicaoSaude" value="Doença cardíaca"> Doença cardíaca</label><label class="opcao-saude"><input type="checkbox" name="condicaoSaude" value="Asma ou doença respiratória"> Asma ou doença respiratória</label><label class="opcao-saude"><input type="checkbox" name="condicaoSaude" value="Doença renal"> Doença renal</label><label for="saudeOutrasCondicoes">Outras condições ou detalhes</label><textarea id="saudeOutrasCondicoes" maxlength="1000" rows="3" placeholder="Informe outras condições que considerar importantes"></textarea></div>
+      <label for="saudeContinuos">Você toma algum medicamento de uso contínuo?</label><select id="saudeContinuos"><option value="naoInformado">Não informado ou não sei</option><option value="sim">Sim</option><option value="nao">Não</option></select>
+      <div id="grupoContinuosSaude" hidden><div id="listaContinuosSaude"></div><button id="adicionarContinuoSaude" type="button">Adicionar medicamento contínuo</button></div>
+      <label for="saudeAtuais">Além dos medicamentos contínuos, está tomando outro medicamento no momento?</label><select id="saudeAtuais"><option value="naoInformado">Não informado ou não sei</option><option value="sim">Sim</option><option value="nao">Não</option></select>
+      <div id="grupoAtuaisSaude" hidden><div id="listaAtuaisSaude"></div><button id="adicionarAtualSaude" type="button">Adicionar medicamento em uso no momento</button></div>
+      <label for="saudeAlergias">Alergias conhecidas e reações a medicamentos</label><textarea id="saudeAlergias" maxlength="1000" rows="3" placeholder="Opcional. Deixe em branco se não souber informar"></textarea>
+      <label for="saudeObservacoes">Outras informações importantes</label><textarea id="saudeObservacoes" maxlength="1000" rows="3" placeholder="Opcional"></textarea>
+      <label class="opcao-saude"><input id="saudeCompartilhar" type="checkbox"> Permitir que todos os meus familiares e cuidadores vinculados consultem esta ficha de saúde</label>
+      <p>Você pode retirar essa permissão e salvar novamente para interromper novas consultas. Os familiares consultam a ficha e não podem alterá-la.</p>
+      <button id="salvarFichaSaude" type="submit">Salvar ficha de saúde</button>
+    </fieldset>
+  </form>
+  <div class="acoes-dialogo"><button id="fecharFichaSaude" type="button">Fechar</button></div>
+</dialog>
+
+<dialog id="janelaRedefinirSenha" class="menu-dialogo conta-dialogo" aria-labelledby="tituloNovaSenha">
+<h2 id="tituloNovaSenha">Criar nova senha</h2><p>Escolha uma senha de 8 a 128 caracteres. O link é válido por 30 minutos e só pode ser usado uma vez.</p>
+<form id="formNovaSenha"><label for="novaSenhaLink">Nova senha</label><div class="senha-linha"><input id="novaSenhaLink" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><button id="mostrarNovaSenhaLink" type="button" aria-pressed="false">Mostrar</button></div><label for="confirmarNovaSenhaLink">Confirmar nova senha</label><input id="confirmarNovaSenhaLink" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><button id="confirmarRedefinicao" class="enviar-conta" type="submit">Salvar nova senha</button></form>
+<p id="estadoNovaSenha" role="status" aria-live="polite"></p><button id="fecharRedefinirSenha" type="button">Fechar</button></dialog>
+
+  <script src="sincronizacao.js"></script>
+  <script src="script-missoes-personalizadas.js?v=20261007-mimo1"></script>
+  <script src="emergencia.js?v=20261007-botoes1"></script>
+  <script src="rede-apoio.js?v=4"></script>
+  <script src="saude.js"></script>
+  <script src="conta.js?v=multivinculo1"></script>
+  <script src="recuperar-senha.js"></script>
+  <script>
+    (() => {
+      const pares = [
+        ["abrirMenuMissoes", "janelaMissoes"],
+        ["abrirRecompensas", "janelaRecompensas"],
+        ["abrirFamilia", "janelaFamilia"],
+        ["abrirConfiguracoes", "janelaConfiguracoes"],
+        ["abrirAjuda", "janelaAjuda"]
+      ];
+      const selecionar = id => document.getElementById(id);
+      selecionar("abrirConta").addEventListener("click", () => selecionar("janelaConta").showModal());
+      selecionar("fecharConta").addEventListener("click", () => selecionar("janelaConta").close());
+      selecionar("mostrarSenha").addEventListener("click", () => {
+        const campo = selecionar("contaSenha");
+        const visivel = campo.type === "password";
+        campo.type = visivel ? "text" : "password";
+        selecionar("mostrarSenha").textContent = visivel ? "Ocultar" : "Mostrar";
+        selecionar("mostrarSenha").setAttribute("aria-pressed", String(visivel));
+        selecionar("mostrarSenha").setAttribute("aria-label", visivel ? "Ocultar senha" : "Mostrar senha");
+      });
+      const mensagemConta = selecionar("mensagemConta");
+      const radiosTipo = [...document.querySelectorAll('input[name="tipoConta"]')];
+      const ajustarTipoConta = () => {
+        const familiar = radiosTipo.find(radio => radio.checked).value === "familiar";
+        selecionar("camposUsuario").hidden = familiar;
+        selecionar("camposFamiliar").hidden = !familiar;
+        selecionar("contaApelido").disabled = familiar;
+        selecionar("contaVinculo").disabled = !familiar;
+        selecionar("contaVinculo").required = familiar;
+        selecionar("contaConvite").disabled = !familiar;
+        selecionar("tituloConta").textContent = familiar ? "Criar conta de apoio" : "Criar conta";
+        selecionar("subtituloConta").textContent = familiar ? "Acompanhe alguém com a autorização dela" : "Vamos começar com seus dados básicos";
+        selecionar("enviarConta").textContent = familiar ? "Criar conta de apoio" : "Criar minha conta";
+        mensagemConta.hidden = true;
+      };
+      radiosTipo.forEach(radio => radio.addEventListener("change", ajustarTipoConta));
+      ajustarTipoConta();
+      selecionar("conectarDepois").addEventListener("click", () => {
+        selecionar("contaConvite").value = "";
+        mensagemConta.hidden = false;
+        mensagemConta.textContent = "Você poderá informar o código depois em Minha Família.";
+      });
+      pares.forEach(([botao, janela]) => selecionar(botao).addEventListener("click", () => {
+        if (janela === "janelaRecompensas") selecionar("pontosMenu").textContent = selecionar("pontos").textContent;
+        if (janela === "janelaFamilia") document.dispatchEvent(new Event("vozamiga:familia-abrir"));
+        document.querySelectorAll(".menu > button").forEach(b => b.classList.toggle("ativo", b.id === botao));
+        selecionar(janela).showModal();
+      }));
+      selecionar("abrirInicio").addEventListener("click", () => {
+        document.querySelectorAll(".menu-dialogo[open]").forEach(d => d.close());
+        document.querySelectorAll(".menu > button").forEach(b => b.classList.toggle("ativo", b.id === "abrirInicio"));
+        window.scrollTo({top: 0, behavior: "smooth"});
+      });
+      document.querySelectorAll("[data-fechar]").forEach(b => b.addEventListener("click", () => selecionar(b.dataset.fechar).close()));
+      document.querySelectorAll(".menu-dialogo").forEach(d => d.addEventListener("click", e => {
+        if (e.target === d) {
+          const r = d.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+        }
+      }));
+      selecionar("fecharMenuMissoes").addEventListener("click", () => selecionar("janelaMissoes").close());
+      const lerPreferencia = chave => { try { return localStorage.getItem(chave); } catch { return null; } };
+      const salvarPreferencia = (chave, valor) => { try { localStorage.setItem(chave, valor); } catch { /* Ajuste funciona sem persistência. */ } };
+      const limitesFonte = { minimo: 90, maximo: 160 };
+      const tamanhoSalvo = Number(lerPreferencia("vozAmigaTamanhoTexto"));
+      let tamanhoFonte = Number.isFinite(tamanhoSalvo) && tamanhoSalvo > 0 ? tamanhoSalvo : 100;
+      const aplicarTamanho = () => {
+        tamanhoFonte = Math.max(limitesFonte.minimo, Math.min(limitesFonte.maximo, tamanhoFonte));
+        document.documentElement.style.fontSize = `${tamanhoFonte}%`;
+        selecionar("controleFonte").value = String(tamanhoFonte);
+        selecionar("diminuirFonte").disabled = tamanhoFonte <= limitesFonte.minimo;
+        selecionar("aumentarFonte").disabled = tamanhoFonte >= limitesFonte.maximo;
+        salvarPreferencia("vozAmigaTamanhoTexto", String(tamanhoFonte));
+      };
+      selecionar("diminuirFonte").addEventListener("click", () => { tamanhoFonte -= 10; aplicarTamanho(); });
+      selecionar("aumentarFonte").addEventListener("click", () => { tamanhoFonte += 10; aplicarTamanho(); });
+      selecionar("controleFonte").addEventListener("input", e => { tamanhoFonte = Number(e.target.value); aplicarTamanho(); });
+      aplicarTamanho();
+      const brilhoSalvo = Number(lerPreferencia("vozAmigaBrilho"));
+      let brilho = Number.isFinite(brilhoSalvo) && brilhoSalvo > 0 ? brilhoSalvo : 100;
+      const aplicarBrilho = () => {
+        brilho = Math.max(70, Math.min(130, brilho));
+        document.documentElement.style.setProperty("--brilho-aplicativo", `${brilho}%`);
+        selecionar("controleBrilho").value = String(brilho);
+        selecionar("diminuirBrilho").disabled = brilho <= 70;
+        selecionar("aumentarBrilho").disabled = brilho >= 130;
+        salvarPreferencia("vozAmigaBrilho", String(brilho));
+      };
+      selecionar("diminuirBrilho").addEventListener("click", () => { brilho -= 10; aplicarBrilho(); });
+      selecionar("aumentarBrilho").addEventListener("click", () => { brilho += 10; aplicarBrilho(); });
+      selecionar("controleBrilho").addEventListener("input", e => { brilho = Number(e.target.value); aplicarBrilho(); });
+      aplicarBrilho();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+VOZ AMIGA — CONFIGURAR O ENVIO DO LINK DE REDEFINIÇÃO
+
+O botão Mostrar permite conferir e ocultar a senha digitada.
+Após a QUARTA tentativa incorreta para o mesmo e-mail, a tela de entrada mostra
+Redefinir senha. O envio usa uma conta REMETENTE configurada pelo responsável
+pelo aplicativo. O e-mail digitado pelo usuário é o DESTINATÁRIO do link.
+Sem remetente configurado, o aplicativo avisa que o envio não está disponível;
+ele não afirma que uma mensagem foi enviada.
+
+CONFIGURAÇÃO NO COMPUTADOR DO APLICATIVO
+1. Encerre o servidor com Ctrl+C.
+2. Na pasta do aplicativo, copie email.config.exemplo.json.
+3. Renomeie a cópia para email.config.json.
+4. Abra a cópia no VS Code e preencha os dados fornecidos pelo seu serviço de e-mail:
+   host: endereço do servidor SMTP.
+   porta: normalmente 587 para STARTTLS ou 465 para TLS imediato, conforme o provedor.
+   seguro: false para STARTTLS; true para conexão TLS imediata.
+   usuario: usuário da conta remetente.
+   senha: credencial SMTP ou senha de aplicativo, quando exigida pelo serviço.
+   remetente: endereço autorizado a enviar mensagens por essa conta.
+5. Salve e execute INICIAR.bat novamente.
+6. Abra http://127.0.0.1:3000 e teste com um e-mail já cadastrado no aplicativo.
+
+Mantenha as aspas, vírgulas e a estrutura JSON do exemplo. Alguns serviços exigem
+senha de aplicativo, conta de envio transacional ou OAuth2; a senha comum da
+caixa de e-mail pode não funcionar. Consulte as credenciais de SMTP do provedor.
+Não compartilhe email.config.json e não o envie para GitHub ou em um ZIP público.
+O pacote já inclui a biblioteca de envio: não é necessário instalar dependências
+para executar o aplicativo. O arquivo de configuração fica bloqueado para acesso
+pelo navegador, assim como os arquivos internos do servidor.
+
+OPÇÃO COM VARIÁVEIS DE AMBIENTE
+Também são aceitas VOZ_AMIGA_SMTP_HOST, VOZ_AMIGA_SMTP_PORT,
+VOZ_AMIGA_SMTP_SECURE (true/false), VOZ_AMIGA_SMTP_USER,
+VOZ_AMIGA_SMTP_PASS e VOZ_AMIGA_EMAIL_FROM. Elas têm preferência sobre o JSON.
+Para um serviço com OAuth2, pode ser informado accessToken no JSON ou
+VOZ_AMIGA_SMTP_TOKEN. A renovação desse token depende do provedor; o aplicativo
+não implementa uma tela de conexão OAuth ou renovação automática.
+
+COMO FUNCIONA
+- O remetente envia um link ao endereço cadastrado. A mensagem da tela é genérica
+  para não confirmar a existência de uma conta a quem digitou um e-mail qualquer.
+- O link expira em 30 minutos e só funciona uma vez. Pedir o link não altera a senha.
+- Um novo pedido enviado com sucesso substitui o link anterior.
+- Alterar a senha normalmente também invalida um link emitido para a senha anterior.
+- O link abre Criar nova senha, com confirmação e botão Mostrar.
+- Depois de salvar, todas as sessões antigas da conta são encerradas.
+- Há limites de pedidos e tentativas para evitar repetições excessivas.
+- Confira spam e lixo eletrônico. Aceitação pelo SMTP não garante chegada à caixa de entrada.
+
+IMPORTANTE NA VERSÃO LOCAL
+O link usa http://127.0.0.1:3000 (ou a porta configurada).
+Abra o e-mail e o link NO MESMO COMPUTADOR em que o servidor está funcionando.
+Um link aberto no celular não acessa o servidor do computador.
+Uso pela internet exige hospedagem HTTPS e adaptação do endereço público e do servidor.
+Esta atualização não publica o aplicativo na internet.
+
+BACKUP
+Preserve a pasta dados. Os pedidos pendentes de redefinição e a versão das sessões
+são gravados junto das contas. As senhas e as fichas de saúde existentes permanecem.
+Depois de atualizar o código, reinicie o servidor e pressione Ctrl+F5 no navegador.
+
+Referência da biblioteca de envio: https://nodemailer.com/smtp
+Biblioteca incluída em vendor/nodemailer com a licença original.

@@ -1,0 +1,129 @@
+ATUALIZAÇÃO DE 04/11/2026 — CONFERÊNCIA E RECUPERAÇÃO DE SENHA
+Na entrada, use Mostrar para conferir a senha e Ocultar para escondê-la.
+Após a quarta senha incorreta, a área Redefinir senha permite solicitar um link.
+O envio real exige configurar uma conta remetente conforme CONFIGURAR-EMAIL.txt.
+O pacote inclui a biblioteca de envio. Sem configuração, aparece uma mensagem clara.
+O link vale por 30 minutos, só pode ser usado uma vez e abre a confirmação da nova senha.
+Redefinir encerra as sessões antigas. Na versão local, abra o link no mesmo computador,
+com o servidor aberto. Preserve dados, reinicie o servidor e use Ctrl+F5 após atualizar.
+
+FICHA DE SAÚDE — ATUALIZAÇÃO DE 04/11/2026
+Na conta do idoso, abra Minha conta > Minha ficha de saúde.
+Preencha idade, tipo sanguíneo, marcapasso e condições como diabetes, hipertensão
+ou outras. Em medicamentos, escolha Sim e adicione nome, dosagem e, se desejar,
+a forma ou os horários de uso. É possível cadastrar vários medicamentos contínuos
+e outros medicamentos em uso no momento. Cada lista aceita até 20 medicamentos.
+Também há campos para alergias, reações e outras observações.
+Se não souber responder, mantenha Não informado. Não é necessário inventar uma resposta.
+A ficha não cria missões nem lembretes e não altera sua rotina automaticamente.
+Para compartilhar, marque a permissão de consulta e salve. Todos os familiares e
+cuidadores atualmente vinculados poderão consultar essa ficha, sem alterá-la.
+No painel do familiar/cuidador, selecione o nome da pessoa: a ficha aparece abaixo.
+Cada pessoa tem sua própria ficha. Sem autorização, o painel informa que a consulta
+não foi liberada. Retirar a permissão e salvar bloqueia novas consultas.
+As páginas abertas atualizam a consulta periodicamente. Remover vínculo também
+retira o acesso. Informações anteriormente vistas não podem ser desfeitas.
+A ficha fica no servidor, dentro de dados/contas.json, e integra o backup dessa pasta.
+A idade preenchida atualiza a idade da conta. Não é calculada automaticamente pelo aniversário.
+Use sempre o pacote completo e reinicie node server.js após atualizar.
+Preserve a pasta dados da instalação anterior. O ZIP não inclui dados pessoais.
+
+VOZ AMIGA — VERSÃO REVISADA — 22/10/2026
+
+ABRIR NO WINDOWS
+1. Instale o Node.js 20 ou superior.
+2. Extraia TODO o ZIP para uma pasta; não execute de dentro do ZIP.
+3. Abra INICIAR.bat. Alternativa no terminal: node server.js
+4. Acesse http://127.0.0.1:3000 no navegador.
+5. Mantenha a janela do servidor aberta. Ctrl+C encerra.
+Não use clique duplo no HTML nem Live Server.
+Se a porta estiver ocupada, encerre o servidor anterior.
+No PowerShell, uma porta alternativa: $env:VOZ_AMIGA_PORT='3001'
+Depois: node server.js — acesse http://127.0.0.1:3001
+
+ATUALIZAR SEM PERDER DADOS
+Antes de atualizar, copie a pasta inteira do aplicativo e mantenha uma cópia dos dados do navegador.
+Encerre o servidor antigo. Copie os novos arquivos para a pasta antiga, preservando dados.
+O pacote não inclui contas pessoais nem sessões. A pasta dados é criada se não existir.
+Se suas contas.json e sessoes.json anteriores estão soltas, com o servidor desligado copie-as
+para dados/contas.json e dados/sessoes.json. Não substitua arquivos de dados já existentes.
+Abra o mesmo navegador, endereço e porta usados antes. Entre na conta e espere
+“Rotina sincronizada com este servidor” antes de mudar de navegador.
+As fotos antigas são copiadas do navegador para o servidor quando recuperadas;
+confira suas fotos com o aplicativo conectado antes de limpar os dados antigos.
+Se houver erro de foto, mantenha o navegador original e tente novamente conectado.
+
+ONDE FICAM OS DADOS
+Contas, vínculos, alertas, mimos e rotina sincronizada: dados/contas.json.
+Sessões persistentes: dados/sessoes.json. Fotos de contas: dados/fotos.
+Missões, histórico e recompensas também possuem cópia local no navegador.
+Visitante, preferências e contatos de emergência inseridos manualmente são locais.
+Faça backup da pasta dados INTEIRA com o servidor parado; copiar somente contas.json não salva fotos.
+Não publique ou compartilhe dados, pois há informações pessoais e de saúde.
+O ZIP de código entregue não contém os seus dados pessoais.
+
+SINCRONIZAÇÃO
+Entre na mesma conta em outro navegador conectado a este mesmo servidor para recuperar
+rotina, histórico, recompensas e fotos. Dados de outra conta não são importados.
+Alterações são salvas primeiro no navegador; a faixa superior informa se há pendências.
+Falha de rede mantém a cópia local. A sincronização tenta novamente periodicamente.
+Em um conflito, compare as versões disponíveis em seus navegadores e escolha
+“Usar versão do servidor” ou “Enviar minha versão local”. São guardadas cópias
+internas das duas versões no navegador antes da escolha; não há fusão automática.
+Fotos novas da conta só são confirmadas após a gravação no servidor.
+Não execute dois servidores sobre a mesma pasta dados.
+
+FUNCIONALIDADES
+Cadastro, entrada, manter conectado, saída e alterar senha.
+Missões entre hoje e os próximos 14 dias; ordem por horário.
+Com 30 minutos ou mais de atraso, metade dos pontos.
+Pontos de conclusões são preservados ao remover ou editar missões, inclusive no painel diário.
+Mimos entram nas metas e não alteram o total de pontos das missões de hoje.
+Metas de recompensas são cumulativas, sem desconto ou registro de resgate.
+Familiar/cuidador pode acompanhar várias pessoas e dar mimos ao destinatário selecionado.
+Compartilhamento por permissão individual; fotos não são disponibilizadas ao familiar.
+Remover vínculo retira o acesso e troca o código de convite para impedir retorno pelo código antigo.
+Permissões podem ser alteradas em Rede de Apoio.
+
+VOZ E EMERGÊNCIA
+Ative Voz Amiga e permita o microfone. Diga “Voz Amiga” e a pergunta.
+Leitura usa as vozes disponíveis no navegador; reconhecimento depende do navegador,
+permissões, dispositivo e eventualmente internet. Pode falhar.
+Mantenha aplicativo aberto, computador acordado e áudio ligado para lembretes.
+Ao retornar de uma inatividade prolongada, o aplicativo orienta a conferir pendências;
+não reproduz todos os lembretes antigos.
+Emergência registra um alerta e, com permissão, a localização capturada no pedido.
+O familiar consulta alertas enquanto está com o aplicativo aberto; não há garantia de leitura.
+WhatsApp prepara a mensagem; o usuário precisa confirmar o envio na conversa.
+Não há chamada automática, push em segundo plano nem acompanhamento garantido.
+
+ACESSO ENTRE DISPOSITIVOS
+Esta distribuição é local e escuta somente em 127.0.0.1.
+Outro celular ou computador NÃO consegue acessar esta instalação pela rede/internet.
+Para isso é necessária hospedagem com HTTPS e configuração de acesso e backup.
+Não basta trocar o endereço para 0.0.0.0: microfone, cookies, origem e acesso precisam
+ser tratados em conjunto na hospedagem.
+
+HOSPEDAR NO RAILWAY
+1. Envie o código para um repositório privado no GitHub. Não envie dados/ nem
+   email.config.json; confira antes se o repositório não contém dados pessoais.
+2. No Railway, crie um projeto a partir desse repositório. O comando de início é
+   npm start; a plataforma fornece a porta automaticamente.
+3. Gere um domínio público HTTPS para o serviço em Networking.
+4. Anexe um Volume ao serviço com o caminho /app/dados. A aplicação usará esse
+   volume para contas, sessões e fichas de saúde após reinicializações e deploys.
+5. Defina VOZ_AMIGA_PUBLIC_URL como https:// seguido do domínio gerado. Para
+   recuperação de senha por e-mail, configure também as variáveis SMTP descritas
+   em CONFIGURAR-EMAIL.txt. Não configure mais de uma réplica.
+6. Teste cadastro, login, redefinição de senha e persistência depois de reiniciar.
+
+O plano Free do Railway tem créditos e limites de uso; não é hospedagem gratuita
+ilimitada. Confira os preços e faça backup protegido do Volume. O aplicativo
+armazena dados pessoais e informações de saúde; teste primeiro com dados fictícios.
+
+IMAGENS ORIGINAIS — RESTAURADAS EM 26/10/2026
+A pasta assets contém as 12 imagens PNG enviadas, sem alterações nos pixels.
+Logotipo EloPlay, família, fundo de boas-vindas, rede de apoio, fonte e ícones
+de missões foram associados às referências originais do aplicativo.
+O fundo alternativo fundo-boas-vindas2.png está incluído como opção; o fundo
+ativo continua sendo fundo-boas-vindas1.png, como no código antigo.

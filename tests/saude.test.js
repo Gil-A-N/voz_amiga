@@ -1,0 +1,45 @@
+'use strict';
+const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const os=require('node:os');const path=require('node:path');const {spawn}=require('node:child_process');const net=require('node:net');
+test('ficha de saúde com isolamento por idoso, consentimento, validação e revogação',async()=>{
+ const dados=fs.mkdtempSync(path.join(os.tmpdir(),'voz-saude-'));
+ const porta=await new Promise(resolve=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const n=s.address().port;s.close(()=>resolve(n));});});
+ const base=`http://127.0.0.1:${porta}`;
+ const server=spawn(process.execPath,[path.join(__dirname,'../server.js')],{env:{...process.env,VOZ_AMIGA_PORT:String(porta),VOZ_AMIGA_DATA_DIR:dados},stdio:'ignore'});
+ const api=async(url,body,cookie='')=>{const r=await fetch(base+url,{method:body===undefined?'GET':'POST',headers:{Origin:base,'Content-Type':'application/json',Cookie:cookie},...(body===undefined?{}:{body:JSON.stringify(body)})});return {status:r.status,data:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]};};
+ try{
+  let ready=false;for(let i=0;i<80;i++){try{await api('/api/me');ready=true;break;}catch{await new Promise(r=>setTimeout(r,25));}}assert.ok(ready);
+  const u=await api('/api/signup',{nome:'Idoso Um',email:'um@example.test',senha:'Teste12345',idade:70});const cookie=u.cookie,id=u.data.usuario.id;
+  const v=await api('/api/signup',{nome:'Idoso Dois',email:'dois@example.test',senha:'Teste12345'});
+  const codigo=(await api('/api/familia/codigo',{},cookie)).data.codigo;
+  const f=await api('/api/signup',{nome:'Cuidador Teste',email:'cuidador@example.test',senha:'Teste12345',papel:'familiar',vinculo:'cuidador',convite:codigo});
+  const target='/api/saude?pessoa='+id;
+  assert.equal((await api('/api/saude')).status,401);
+  assert.equal((await api('/api/saude',undefined,cookie)).data.ficha,null);
+  assert.equal((await api(target,undefined,f.cookie)).status,403);
+  const body={revisao:0,idade:71,tipoSanguineo:'O+',marcapasso:'sim',condicoesEstado:'sim',condicoes:['Diabetes','Hipertensão (pressão alta)'],outrasCondicoes:'Condição de exemplo',continuos:{resposta:'sim',itens:[{nome:'Medicamento A',dosagem:'Dose conforme receita',uso:'Uso de demonstração'},{nome:'Medicamento B',dosagem:'Dosagem informada',uso:''}]},atuais:{resposta:'sim',itens:[{nome:'Medicamento temporário',dosagem:'Conforme receita atual',uso:''}]},alergias:'Alergia de exemplo',observacoes:'Observação <script>exemplo</script>',compartilhar:false};
+  const saved=await api('/api/saude',body,cookie);assert.equal(saved.status,200);assert.equal(saved.data.ficha.revisao,1);
+  assert.equal((await api('/api/me',undefined,cookie)).data.usuario.idade,71);
+  assert.equal((await api('/api/me',undefined,cookie)).data.usuario.ficha,undefined);
+  assert.equal((await api(target,undefined,f.cookie)).status,403);
+  assert.equal((await api('/api/saude',body,cookie)).status,409);
+  assert.equal((await api('/api/saude',{...body,revisao:1,tipoSanguineo:'Z+'},cookie)).status,400);
+  assert.equal((await api('/api/saude',{...body,revisao:1,idade:'71'},cookie)).status,400);
+  assert.equal((await api('/api/saude',{...body,revisao:1,continuos:{resposta:'sim',itens:[]}},cookie)).status,400);
+  assert.equal((await api('/api/saude',{...body,revisao:1,continuos:{resposta:'sim',itens:[{nome:'A',dosagem:'',uso:''}]}},cookie)).status,400);
+  assert.equal((await api('/api/saude',{...body,revisao:1,compartilhar:true},cookie)).status,200);
+  const shared=await api(target,undefined,f.cookie);assert.equal(shared.status,200);assert.equal(shared.data.pessoa.id,id);assert.equal(shared.data.ficha.continuos.itens.length,2);
+  assert.equal((await api('/api/saude',body,f.cookie)).status,403);
+  assert.equal((await api('/api/saude?pessoa='+v.data.usuario.id,undefined,f.cookie)).status,403);
+  assert.equal((await api('/api/saude',undefined,v.cookie)).data.ficha,null);
+  assert.equal(JSON.stringify((await api('/api/apoio',undefined,f.cookie)).data).includes('Medicamento A'),false);
+  const stranger=await api('/api/signup',{nome:'Familiar Estranho',email:'estranho@example.test',senha:'Teste12345',papel:'familiar',vinculo:'outro'});
+  assert.equal((await api(target,undefined,stranger.cookie)).status,403);
+  assert.equal((await api('/api/saude',{...body,revisao:2,compartilhar:false},cookie)).status,200);
+  assert.equal((await api(target,undefined,f.cookie)).status,403);
+  assert.equal((await api('/api/saude',{...body,revisao:3,compartilhar:true},cookie)).status,200);
+  assert.equal((await api('/api/familia/desvincular',{id:f.data.usuario.id},cookie)).status,200);
+  assert.equal((await api(target,undefined,f.cookie)).status,403);
+  const stored=JSON.parse(fs.readFileSync(path.join(dados,'contas.json')));assert.equal(stored.fichasSaude[id].tipoSanguineo,'O+');assert.equal(stored.fichasSaude[id].atuais.itens[0].nome,'Medicamento temporário');
+  for(const name of ['saude.css','saude.js'])assert.equal((await fetch(base+'/'+name)).status,200);
+ }finally{server.kill();await new Promise(resolve=>server.once('exit',resolve));fs.rmSync(dados,{recursive:true,force:true});}
+});

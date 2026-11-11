@@ -1,0 +1,8 @@
+{
+  "host": "smtp.seu-provedor.com",
+  "porta": 587,
+  "seguro": false,
+  "usuario": "seu-remetente@exemplo.com",
+  "senha": "SENHA_DE_APLICATIVO_OU_CREDENCIAL_SMTP",
+  "remetente": "seu-remetente@exemplo.com"
+}

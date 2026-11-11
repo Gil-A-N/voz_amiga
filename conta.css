@@ -1,0 +1,139 @@
+/* Ajuste do cabeçalho para incluir o acesso à conta. */
+.cabecalho {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) minmax(210px, 340px) minmax(180px, 290px) auto;
+  align-items: center;
+  gap: 12px;
+}
+.cabecalho .marca { min-width: 0; }
+.cabecalho .botao-topo { width: 100%; min-width: 0; }
+.botao-conta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 2px solid #85bfe7;
+  border-radius: 20px;
+  background: #fff;
+  color: #173b78;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.botao-conta span { font-size: 0.9rem; line-height: 1; }
+.botao-conta:hover { background: #eff8ff; }
+.botao-conta:focus-visible { outline: 3px solid #1688ef; outline-offset: 3px; }
+.aviso-conta { padding: 12px 14px; border-radius: 12px; background: #fff4da; }
+@media (max-width: 1150px) {
+  .cabecalho { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cabecalho .marca { grid-column: 1 / -1; }
+}
+@media (max-width: 650px) {
+  .cabecalho { grid-template-columns: minmax(0, 1fr); }
+  .cabecalho .marca { grid-column: auto; }
+  .botao-conta { width: 100%; }
+}
+
+/* Janela de cadastro: aparência da prévia e campos acessíveis. */
+.conta-dialogo {
+  box-sizing: border-box;
+  width: min(94vw, 640px);
+  max-width: 640px;
+  max-height: min(94vh, 920px);
+  overflow-y: auto;
+  padding: 26px 34px 22px;
+  position: relative;
+  font-size: 1rem;
+}
+.conta-dialogo h2 { font-size: 2rem; margin: 0 40px 0 0; }
+.conta-dialogo .subtitulo-conta { margin: 2px 0 18px; }
+.fechar-conta {
+  position: absolute; top: 16px; right: 19px; border: 0; background: none;
+  color: #526887; font-size: 2rem; line-height: 1; cursor: pointer;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.tipo-conta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border: 0; padding: 0; margin: 0 0 14px; }
+.conta-dialogo .tipo-opcao {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 122px; margin: 0; padding: 10px;
+  text-align: center; background: #fff; border: 2px solid #dce6f3; border-radius: 16px; cursor: pointer;
+}
+.tipo-opcao:has(input:checked) { background: #eff7ff; border-color: #1688ef; }
+.tipo-opcao input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.tipo-opcao:has(input:focus-visible) { outline: 3px solid #1688ef; outline-offset: 3px; }
+.tipo-icone { font-size: 1.7rem; line-height: 1.3; }
+.tipo-opcao strong { margin-top: 4px; font-size: 1rem; }
+.tipo-opcao small { max-width: 210px; font-size: .84rem; line-height: 1.3; }
+.conta-dialogo .campo-conta { position: relative; margin: 0 0 10px; }
+.conta-dialogo .campo-conta label { display: block; margin: 0 0 4px; padding: 0; background: transparent; font-weight: 700; }
+.conta-dialogo .campo-conta input,
+.conta-dialogo .campo-conta select {
+  box-sizing: border-box; width: 100%; height: 44px; border: 1.5px solid #cad8e9;
+  border-radius: 10px; padding: 8px 12px; background: white; color: #173b78;
+  font: inherit;
+}
+.conta-dialogo .campo-conta input:focus-visible,
+.conta-dialogo .campo-conta select:focus-visible,
+.conta-dialogo button:focus-visible { outline: 3px solid #1688ef; outline-offset: 2px; }
+.conta-dialogo .opcional { color: #516c92; font-size: .8rem; font-weight: 400; }
+.campos-lado-a-lado { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.conta-dialogo #contaIdade { padding-right: 54px; }
+.unidade-idade { position: absolute; right: 13px; bottom: 12px; font-size: .85rem; pointer-events: none; }
+.senha-linha { position: relative; }
+.conta-dialogo .senha-linha input { padding-right: 79px; }
+.senha-linha button { position: absolute; right: 7px; top: 6px; height: 32px; border: 0; background: transparent; color: #1266b9; font-size: .8rem; cursor: pointer; }
+.conta-dialogo .apoio-opcional, .conta-dialogo .privacidade-conta { margin: 7px 0; font-size: .86rem; }
+.conta-dialogo .privacidade-conta { padding-left: 22px; position: relative; }
+.privacidade-conta::before { content: '✓'; position: absolute; left: 0; color: #1688ef; font-weight: bold; }
+.conta-dialogo .enviar-conta { width: 100%; padding: 12px; border: 0; border-radius: 12px; background: #1679e8; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.conta-dialogo .enviar-conta:hover { background: #075bb9; }
+.conta-dialogo .entrar-conta { text-align: center; margin: 6px 0 0; }
+.conta-dialogo .entrar-conta button { border: 0; padding: 0; background: none; color: #1266b9; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.conta-dialogo .mensagem-conta { padding: 10px; border-radius: 10px; background: #fff4da; font-size: .88rem; }
+@media (max-width: 550px) {
+  .conta-dialogo { padding: 22px 17px; }
+  .conta-dialogo h2 { font-size: 1.65rem; }
+  .tipo-conta { gap: 7px; }
+  .conta-dialogo .tipo-opcao { min-height: 126px; padding: 7px; }
+  .tipo-opcao strong { font-size: .9rem; }
+  .tipo-opcao small { font-size: .78rem; }
+  .campos-lado-a-lado { gap: 8px; }
+}
+
+/* Campos exibidos ao selecionar o perfil familiar ou cuidador. */
+.conta-dialogo [hidden] { display: none !important; }
+.convite-linha { display: flex; align-items: center; gap: 10px; }
+.conta-dialogo .convite-linha input { min-width: 0; flex: 1; }
+.convite-linha button {
+  flex: 0 0 auto; border: 0; padding: 6px 0; background: transparent;
+  color: #1266b9; font: inherit; font-size: .86rem; font-weight: 700;
+  text-decoration: underline; cursor: pointer;
+}
+.conta-dialogo .autorizacao-conta { margin: 7px 0; font-size: .84rem; line-height: 1.35; }
+.conta-dialogo .avisos-conta {
+  margin: 8px 0 12px; padding: 10px; border-radius: 9px;
+  background: #eaf5ff; font-size: .86rem; line-height: 1.35;
+}
+@media (max-width: 550px) {
+  .convite-linha { align-items: stretch; flex-direction: column; gap: 3px; }
+  .convite-linha button { align-self: flex-end; }
+}
+
+.form-entrar { display: grid; gap: 9px; }
+.form-entrar label { padding: 0; margin: 5px 0 0; background: none; font-weight: 700; }
+.form-entrar input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #cad8e9; border-radius: 10px; font: inherit; }
+.conta-dialogo .manter-conectado { display: flex; align-items: center; gap: 10px; margin: 3px 0 5px; padding: 0; background: none; color: #173b78; font-weight: 600; cursor: pointer; }
+.conta-dialogo .manter-conectado input { width: 20px; height: 20px; min-height: 20px; margin: 0; accent-color: #1688ef; cursor: pointer; }
+.conta-dialogo .botao-sair { width: 100%; margin-top: 12px; min-height: 44px; border: 1px solid #cd6b6b; border-radius: 12px; background: white; color: #a12222; font: inherit; font-weight: 700; cursor: pointer; }
+.conta-dialogo [hidden] { display: none !important; }
+#painelRedefinirSenha {margin-top:20px;padding-top:12px;border-top:1px solid #b8d5ed;}
+#painelRedefinirSenha p,#estadoNovaSenha {line-height:1.5;}
+#formPedirRedefinicao label,#formNovaSenha label {display:block;margin:12px 0 6px;font-weight:700;}
+#formPedirRedefinicao input,#formNovaSenha input {box-sizing:border-box;min-height:48px;width:100%;padding:12px;font:inherit;border:1px solid #87b9db;border-radius:10px;}
+#formNovaSenha .senha-linha input,#formEntrar .senha-linha input {min-width:0;flex:1;}
+#mostrarSenhaEntrar,#mostrarNovaSenhaLink {min-height:44px;padding:8px 12px;}
+#estadoPedirRedefinicao {overflow-wrap:anywhere;}

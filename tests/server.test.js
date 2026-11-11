@@ -1,0 +1,51 @@
+'use strict';
+const {test}=require('node:test');const assert=require('node:assert/strict');
+const fs=require('node:fs');const os=require('node:os');const path=require('node:path');const {spawn}=require('node:child_process');const net=require('node:net');
+test('contas, versões da rotina, isolamento de fotos e revogação de vínculos',async()=>{
+ const dados=fs.mkdtempSync(path.join(os.tmpdir(),'voz-amiga-test-'));
+ const porta=await new Promise(resolve=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});
+ const base=`http://127.0.0.1:${porta}`;
+ const servidor=spawn(process.execPath,[path.join(__dirname,'../server.js')],{env:{...process.env,VOZ_AMIGA_PORT:String(porta),VOZ_AMIGA_DATA_DIR:dados},stdio:'ignore'});
+ const api=async(rota,dados,cookie='')=>{const r=await fetch(base+rota,{method:dados===undefined?'GET':'POST',headers:{Origin:base,'Content-Type':'application/json',Cookie:cookie},...(dados===undefined?{}:{body:JSON.stringify(dados)})});return {status:r.status,body:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]};};
+ try{
+  let pronto=false;
+  for(let i=0;i<100;i++){try{await api('/api/me');pronto=true;break;}catch{await new Promise(r=>setTimeout(r,25));}}
+  assert.ok(pronto,'servidor iniciou');
+  const u=await api('/api/signup',{nome:'Usuário Teste',email:'u@example.test',senha:'Teste12345'});assert.equal(u.status,201);
+  const uid=u.body.usuario.id,uc=u.cookie;
+  const outroLogin=await api('/api/login',{email:'u@example.test',senha:'Teste12345'});assert.equal(outroLogin.status,200);
+  assert.equal((await api('/api/estado')).status,401);
+  const estado={versao:2,missoes:[],recompensas:[],historico:{'2026-10-22':{m:{pontos:20,nome:'Café'}}}};
+  assert.equal((await api('/api/estado',{revisao:0,estado},uc)).status,200);
+  assert.deepEqual((await api('/api/estado',undefined,outroLogin.cookie)).body.estado,estado);
+  assert.equal((await api('/api/estado',{revisao:0,estado},uc)).status,409);
+  const concorrentes=await Promise.all([api('/api/estado',{revisao:1,estado},uc),api('/api/estado',{revisao:1,estado},outroLogin.cookie)]);
+  assert.deepEqual(concorrentes.map(r=>r.status).sort(),[200,409]);
+  const codigo=(await api('/api/familia/codigo',{},uc)).body.codigo;
+  const f=await api('/api/signup',{nome:'Familiar Teste',email:'f@example.test',senha:'Teste12345',papel:'familiar',vinculo:'filha-filho',convite:codigo});assert.equal(f.status,201);
+  const fid=f.body.usuario.id,fc=f.cookie;
+  assert.equal((await api('/api/apoio/configurar',{id:fid,permissoes:{missoes:true}},uc)).status,200);
+  assert.equal((await api('/api/apoio/rotina',{missoes:[{nome:'Água',hora:'10:00'}]},uc)).status,200);
+  assert.equal((await api('/api/apoio',undefined,fc)).body.compartilhados.missoes.length,1);
+  const mimo={pessoaId:uid,pontos:10,chave:'12345678-1234-1234-1234-123456789012'};
+  assert.equal((await api('/api/mimos',mimo,fc)).status,201);assert.equal((await api('/api/mimos',mimo,fc)).status,200);
+  assert.equal((await api('/api/mimos',undefined,uc)).body.mimos.length,1);
+  const chave=uid+':m:f';const base64='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6ywsAAAAASUVORK5CYII=';
+  assert.equal((await api('/api/fotos/item',{modo:'put',chave,tipo:'image/png',base64},uc)).status,200);
+  assert.equal((await api('/api/fotos/item',{modo:'get',chave},outroLogin.cookie)).body.base64,base64);
+  assert.equal((await api('/api/fotos/item',{modo:'get',chave},fc)).status,403);
+  assert.equal((await api('/api/fotos/item',{modo:'put',chave,tipo:'image/png',base64:'aGVsbG8='},uc)).status,400);
+  assert.equal((await api('/api/emergencia',{localizacao:null},uc)).status,201);
+  assert.equal((await api('/api/emergencia',undefined,fc)).body.alertas.length,1);
+  assert.equal((await api('/api/familia/desvincular',{id:fid},uc)).status,200);
+  assert.equal((await api('/api/familia',undefined,fc)).body.pessoas.length,0);
+  assert.equal((await api('/api/apoio',undefined,fc)).body.pessoas.length,0);
+  assert.equal((await api('/api/emergencia',undefined,fc)).body.alertas.length,0);
+  assert.equal((await api('/api/familia/vincular',{codigo,vinculo:'filha-filho'},fc)).status,400);
+  assert.equal((await api('/api/fotos/item',{modo:'delete',chave},uc)).status,200);
+  assert.equal((await api('/api/fotos/item',{modo:'get',chave},uc)).status,404);
+  const invalido=await fetch(base+'/api/estado',{method:'POST',headers:{Origin:base,'Content-Type':'application/json',Cookie:uc},body:'{'});assert.equal(invalido.status,400);
+  for(const nome of ['index.html','style.css','conta.css','missoes-personalizadas.css','conta.js','rede-apoio.js','emergencia.js','sincronizacao.js','script-missoes-personalizadas.js','assets/familia-hero.png'])assert.equal((await fetch(base+'/'+nome)).status,200,nome);
+  assert.equal((await fetch(base+'/dados/contas.json')).status,404);
+ }finally{servidor.kill();await new Promise(resolve=>servidor.once('exit',resolve));fs.rmSync(dados,{recursive:true,force:true});}
+});

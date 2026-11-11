@@ -1,0 +1,63 @@
+ATUALIZAÇÃO DE 04/11/2026 — CONFERÊNCIA E RECUPERAÇÃO DE SENHA
+Na entrada, use Mostrar para conferir a senha e Ocultar para escondê-la.
+Após a quarta senha incorreta, a área Redefinir senha permite solicitar um link.
+O envio real exige configurar uma conta remetente conforme CONFIGURAR-EMAIL.txt.
+O pacote inclui a biblioteca de envio. Sem configuração, aparece uma mensagem clara.
+O link vale por 30 minutos, só pode ser usado uma vez e abre a confirmação da nova senha.
+Redefinir encerra as sessões antigas. Na versão local, abra o link no mesmo computador,
+com o servidor aberto. Preserve dados, reinicie o servidor e use Ctrl+F5 após atualizar.
+
+ATUALIZAÇÃO DE 04/11/2026 — FICHA DE SAÚDE
+- Formulário Minha ficha de saúde no perfil do idoso.
+- Idade, tipo sanguíneo, marcapasso e condições de saúde com respostas explícitas.
+- Medicamentos contínuos e em uso atual com listas de nome, dosagem e forma de uso.
+- Alergias, reações e observações opcionais.
+- Compartilhamento escolhido pelo usuário e consulta sem edição pelos vinculados.
+- Ficha exibida automaticamente para a pessoa selecionada no painel familiar.
+- Dados separados da rotina e preservados no servidor e no backup de dados.
+- Validação no servidor, controle de revisão e proteção contra respostas atrasadas.
+- Testes de dois idosos, troca rápida de seleção, privacidade e revogação.
+
+ATUALIZAÇÃO DE 26/10/2026 — IDENTIDADE VISUAL ORIGINAL
+- Comparados HTML, cadastro, CSS da conta e emergência antigos com a versão corrigida.
+- Restauradas as imagens PNG originais, sem alteração de conteúdo ou resolução.
+- Restaurados logotipo EloPlay, família, fundo de boas-vindas e ícones enviados.
+- Mantidos fundo degradê, cores do título Voz Amiga, menus e textos atualizados.
+- Preservadas as correções de pontos, vínculos, fotos e sincronização de rotina.
+- Fundo alternativo incluído; fundo principal segue a referência do aplicativo antigo.
+- Contas e sessões pessoais não foram alteradas nem incluídas no pacote de código.
+- Conferidos caminhos de imagens e integridade dos arquivos contra os anexos.
+
+CORREÇÕES DE 22/10/2026
+- Nomes e referências padronizados; pacote executável com INICIAR.bat.
+- Na primeira revisão foram usadas imagens substitutas; em 26/10 as originais foram restauradas.
+- Total diário calculado pelo histórico: excluir/reprogramar missão não remove pontos ganhos.
+- Painel explica os pontos preservados e indica meta alcançada mesmo sem missões atuais.
+- Rotina, histórico e recompensas sincronizados por conta com revisão e conflito explícito.
+- Falha de rede preserva a cópia local; aviso mostra sincronização pendente.
+- Fotos autenticadas no servidor; acesso restrito ao dono; migração de fotos antigas.
+- Remoção de vínculo nos dois perfis; revogação de permissões e novo código de convite.
+- Ajustes de cabeçalho, menu e botões; validação visual desktop e celular.
+- Aviso ao retornar após inatividade prolongada com tarefas atrasadas.
+- Compartilhamento aceita registros antigos sem data de início e até 100 itens por categoria.
+- Manuais e ajuda atualizados para descrever o funcionamento real.
+- Contas e sessões originais preservadas; dados pessoais não incluídos no ZIP.
+
+VALIDAÇÃO
+- Sintaxe dos scripts e do JavaScript embutido no HTML.
+- Testes automatizados do servidor: node --test tests/server.test.js
+- Navegador Chromium: abertura sem recursos ausentes, painel diário após exclusão,
+  recuperação em outro navegador, conflito e escolha de versão, tela do familiar,
+  remoção de vínculo, acesso revogado e rotação do código.
+- Testes de API: mimos sem duplicação, compartilhamento autorizado, fotos entre
+  sessões da mesma conta, bloqueio de fotos para terceiros, formato inválido,
+  emergência e conflito entre gravações simultâneas.
+- Microfone, áudio real, localização real e envio pelo WhatsApp dependem do dispositivo
+  e não foram validados fisicamente.
+
+LIMITES
+Servidor continua local. Internet/celular exigem hospedagem HTTPS.
+Alertas e lembretes dependem do aplicativo aberto; não há push em segundo plano.
+Permissões compartilham textos de exames, sem as fotos.
+Metas são cumulativas, sem resgate ou desconto de pontos.
+Contatos de emergência inseridos manualmente e preferências permanecem no navegador.
