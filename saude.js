@@ -38,7 +38,7 @@
   el('abrirFichaSaude').onclick=async()=>{
     if(usuario?.papel!=='usuario')return;
     const g=++geracao;campos.disabled=true;form.reset();el('listaContinuosSaude').replaceChildren();el('listaAtuaisSaude').replaceChildren();atualizarGrupos();status('Carregando sua ficha...');
-    el('janelaConta').close();if(!dialogo.open)dialogo.showModal();el('tituloFichaSaude').tabIndex=-1;el('tituloFichaSaude').focus({preventScroll:true});dialogo.scrollTop=0;
+    if(!dialogo.open)dialogo.showModal();el('tituloFichaSaude').tabIndex=-1;el('tituloFichaSaude').focus({preventScroll:true});dialogo.scrollTop=0;
     try{const d=await api('/api/saude');if(g!==geracao||!dialogo.open)return;preencher(d);campos.disabled=false;dialogo.scrollTop=0;status(d.ficha?`Última atualização: ${new Date(d.ficha.atualizadoEm).toLocaleString('pt-BR')}.`:'Sua ficha ainda não foi preenchida. Responda os campos que desejar.');}
     catch(e){if(g===geracao)status(e.message+' Feche e abra a ficha para tentar novamente.');}
   };
