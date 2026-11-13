@@ -36,7 +36,8 @@
     atualizarGrupos();
   }
   el('abrirFichaSaude').onclick=async()=>{
-    if(usuario?.papel!=='usuario')return;
+    if(!usuario){el('entrarConta').click();return;}
+    if(usuario.papel!=='usuario')return;
     const g=++geracao;campos.disabled=true;form.reset();el('listaContinuosSaude').replaceChildren();el('listaAtuaisSaude').replaceChildren();atualizarGrupos();status('Carregando sua ficha...');
     if(!dialogo.open)dialogo.showModal();el('tituloFichaSaude').tabIndex=-1;el('tituloFichaSaude').focus({preventScroll:true});dialogo.scrollTop=0;
     try{const d=await api('/api/saude');if(g!==geracao||!dialogo.open)return;preencher(d);campos.disabled=false;dialogo.scrollTop=0;status(d.ficha?`Última atualização: ${new Date(d.ficha.atualizadoEm).toLocaleString('pt-BR')}.`:'Sua ficha ainda não foi preenchida. Responda os campos que desejar.');}
@@ -86,7 +87,7 @@
   });
   document.addEventListener('vozamiga:conta-alterada',e=>{
     usuario=e.detail||null;geracao++;consulta++;alvo=null;
-    el('abrirFichaSaude').hidden=usuario?.papel!=='usuario';if(dialogo.open)dialogo.close();form.reset();campos.disabled=true;status('');
+    el('abrirFichaSaude').hidden=Boolean(usuario && usuario.papel!=='usuario');if(dialogo.open)dialogo.close();form.reset();campos.disabled=true;status('');
     el('tituloSaudeFamiliar').textContent='Informações importantes de saúde';el('conteudoSaudeFamiliar').textContent='Selecione uma pessoa vinculada para consultar a ficha.';
   });
 })();
