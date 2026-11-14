@@ -453,24 +453,26 @@
     porId('quantidadeRestante').textContent = `${restantes} ${restantes === 1 ? 'atividade' : 'atividades'}`;
     porId('contadorMissoes').textContent = `${restantes} ${restantes === 1 ? 'missão restante' : 'missões restantes'}`;
     porId('quantidadeConcluida').textContent = `${feitas} de ${deHoje.length} concluídas`;
-    const pontosHoje = Object.values(historico[hojeISO()] || {}).reduce((soma, registro) => soma + (Number.isFinite(registro.pontos) ? registro.pontos : 0), 0);
+    const pontosMissoesHoje = Object.values(historico[hojeISO()] || {}).reduce((soma, registro) => soma + (Number.isFinite(registro.pontos) ? registro.pontos : 0), 0);
+    const pontosMimosHoje = mimos.filter(m => new Date(m.criadoEm).toLocaleDateString('sv-SE') === hojeISO()).reduce((s,m)=>s+m.pontos,0);
+    const pontosHoje = pontosMissoesHoje + pontosMimosHoje;
     porId('pontos').textContent = formatarPontos(pontosHoje);
     porId('pontosMenu').textContent = formatarPontos(pontosHoje);
     const atrasos = deHoje.filter(emAtraso).length;
     porId('situacaoApoio').textContent = !deHoje.length ? 'Sem missões hoje' : !restantes ? 'Rotina concluída. Parabéns!' : atrasos ? `${atrasos} missão(ões) em atraso` : `${restantes} missão(ões) pendente(s)`;
     const recompensa = proximaRecompensa();
-    const resumo = recompensa ? resumoPontosPlanejados(recompensa.data) : { dias: 0, diasDecorridos: 0, possiveis: 0, acumulados: 0 };
+    const resumo = recompensa ? resumoPontosPlanejados(recompensa.data) : resumoPontosPlanejados(hojeISO());
     const totalPontosDia = deHoje.reduce((soma, missao) => soma + pontosDaMissao(missao), 0);
     porId('totalPontosDia').textContent = `Pontos das missões planejadas: ${formatarPontos(totalPontosDia)} pts`;
     const preservados=Object.entries(historico[hojeISO()]||{}).filter(([id])=>!deHoje.some(m=>m.id===id)).reduce((s,[,r])=>s+(Number.isFinite(r.pontos)?r.pontos:0),0);
     porId('pontosPreservados').hidden=preservados===0;porId('pontosPreservados').textContent=`Inclui ${formatarPontos(preservados)} pontos preservados de missões removidas ou reprogramadas.`;
-    atualizarBarra('barraDiaria', pontosHoje, totalPontosDia, 'statusDiario', 'progresso');
+    atualizarBarra('barraDiaria', pontosMissoesHoje, totalPontosDia, 'statusDiario', 'progresso');
     const mediaPorDia = resumo.dias ? resumo.possiveis / resumo.dias / 2 : 0;
     const limiteAteHoje = mediaPorDia * resumo.diasDecorridos;
     atualizarBarra('progressoAcumuladoAcessivel', resumo.acumulados, recompensa?.pontos || 0, 'statusAcumulado', 'progressoAcumulado', limiteAteHoje);
     if(recompensa && resumo.acumulados>=recompensa.pontos){porId('statusAcumulado').textContent='Meta alcançada';porId('progressoAcumuladoAcessivel').classList.add('na-media');porId('progressoAcumuladoAcessivel').classList.remove('abaixo-da-media');}
     porId('dataRecompensa').textContent = recompensa ? formatarDia(recompensa.data) : '—';
-    porId('textoPontosAcumulados').textContent = `${formatarPontos(resumo.acumulados)} de ${formatarPontos(recompensa?.pontos || 0)} pts`;
+    porId('textoPontosAcumulados').textContent = recompensa ? `${formatarPontos(resumo.acumulados)} de ${formatarPontos(recompensa.pontos)} pts` : `${formatarPontos(resumo.acumulados)} pts acumulados`;
     porId('pontosFaltantes').textContent = !recompensa ? 'Cadastre uma recompensa' : resumo.acumulados >= recompensa.pontos ? 'Meta alcançada!' : `Faltam ${formatarPontos(recompensa.pontos - resumo.acumulados)} pts`;
     porId('previsaoPontos').textContent = recompensa ? `${resumo.dias} ${resumo.dias === 1 ? 'dia planejado' : 'dias planejados'} · ${formatarPontos(resumo.possiveis)} pts possíveis nas missões` : 'Abra Recompensas para escolher uma data e uma meta.';
     porId('nomeProximaRecompensa').textContent = recompensa?.nome || 'Nenhuma recompensa futura cadastrada';
@@ -1182,6 +1184,7 @@
     estadoVoz('Ative a Voz Amiga para usar lembretes e comandos. Mantenha o aplicativo aberto e o áudio ligado.');
     tratamentoVoz = evento.detail?.sexo === 'Masculino' ? 'Senhor ' : evento.detail?.sexo === 'Feminino' ? 'Senhora ' : '';
     dono = evento.detail?.id || 'visitante';
+    if(bauMimo.open)bauMimo.close(); mimoExibido=null; mimosAbertos=new Set(); mimosAdiados=new Set();
     mimos=[];perfilMimos=evento.detail||null;consultaMimos++;
     porId('mimosRecebidos').hidden=true;porId('listaMimos').replaceChildren();
     atualizarMimos();
@@ -1212,18 +1215,61 @@
     carregarEstado(); limparEdicaoRecompensa(); renderizar();
     mensagem.textContent = 'Dados atualizados em outra aba. Revise antes de editar.';
   });
+  const bauMimo=porId('janelaBauMimo');
+  let mimoExibido=null, mimosAbertos=new Set(), mimosAdiados=new Set();
+  const chaveMimosAbertos=()=>`vozAmiga:mimosAbertos:${perfilMimos.id}`;
+  function renderizarHistoricoMimos() {
+    const lista=porId('listaMimos'); lista.replaceChildren();
+    mimos.slice(-5).reverse().forEach(m=>{
+      if(!mimosAbertos.has(m.id)){
+        const botao=elemento('button','','Abrir mimo recebido');
+        botao.type='button';botao.onclick=()=>mostrarBau(m);
+        lista.append(botao);return;
+      }
+      lista.append(elemento('p','',`${m.nome}: +${m.pontos} pontos · ${new Date(m.criadoEm).toLocaleString('pt-BR')}${m.mensagem?' · '+m.mensagem:''}`));
+    });
+  }
+  function mostrarBau(mimo) {
+    if(!mimo || document.hidden || document.querySelector('dialog[open]'))return;
+    mimoExibido=mimo;
+    porId('abrirBauMimo').hidden=false;
+    porId('detalhesBauMimo').hidden=true;
+    bauMimo.showModal();
+  }
+  function mostrarProximoMimo(){
+    mostrarBau(mimos.find(m=>!mimosAbertos.has(m.id)&&!mimosAdiados.has(m.id)));
+  }
+  porId('abrirBauMimo').onclick=()=>{
+    const m=mimoExibido;if(!m)return;
+    mimosAbertos.add(m.id);
+    try{localStorage.setItem(chaveMimosAbertos(),JSON.stringify([...mimosAbertos]));}catch{}
+    porId('pontosBauMimo').textContent=`+${formatarPontos(m.pontos)} ${m.pontos===1?'ponto':'pontos'}!`;
+    porId('remetenteBauMimo').textContent=`Enviado por ${m.nome}`;
+    porId('mensagemBauMimo').textContent=m.mensagem||'';
+    porId('detalhesBauMimo').hidden=false;
+    porId('pontosBauMimo').focus();
+    porId('abrirBauMimo').hidden=true;
+    renderizarHistoricoMimos();
+  };
+  function adiarBau(){
+    if(mimoExibido&&!mimosAbertos.has(mimoExibido.id))mimosAdiados.add(mimoExibido.id);
+  }
+  porId('fecharBauMimo').onclick=()=>{adiarBau();bauMimo.close();};
+  bauMimo.addEventListener('cancel',adiarBau);
+  document.addEventListener('close',mostrarProximoMimo,true);
   async function atualizarMimos() {
     if(perfilMimos?.papel!=='usuario')return;
     const g=consultaMimos;
     try {
       const r=await fetch('/api/mimos',{credentials:'same-origin'});
       if(!r.ok)return; const d=await r.json();if(g!==consultaMimos)return;
-      if(JSON.stringify(mimos)===JSON.stringify(d.mimos))return;
+      try {for(const id of JSON.parse(localStorage.getItem(chaveMimosAbertos())||'[]'))mimosAbertos.add(id);}catch{}
+      if(JSON.stringify(mimos)===JSON.stringify(d.mimos)){mostrarProximoMimo();return;}
       mimos=d.mimos;
       porId('mimosRecebidos').hidden=!mimos.length;
       porId('totalMimos').textContent=`${mimos.reduce((s,m)=>s+m.pontos,0)} pontos extras recebidos. Eles contam para suas recompensas.`;
-      const lista=porId('listaMimos');lista.replaceChildren();
-      mimos.slice(-5).reverse().forEach(m=>lista.append(elemento('p','',`${m.nome}: +${m.pontos} pontos · ${new Date(m.criadoEm).toLocaleString('pt-BR')}${m.mensagem?' · '+m.mensagem:''}`)));
+      renderizarHistoricoMimos();
+      mostrarProximoMimo();
       renderizar();
     } catch { /* O saldo já carregado permanece durante uma falha temporária. */ }
   }

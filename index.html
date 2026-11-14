@@ -497,6 +497,27 @@
   <div class="acoes-dialogo"><button id="fecharFichaSaude" type="button">Fechar</button></div>
 </dialog>
 
+<dialog id="janelaBauMimo" class="menu-dialogo" aria-labelledby="tituloBauMimo">
+  <h2 id="tituloBauMimo">Você recebeu um mimo!</h2>
+  <button type="button" id="abrirBauMimo">
+    <svg viewBox="0 0 160 120" width="160" height="120" aria-hidden="true">
+      <path d="M18 52V38Q18 15 45 15h70q27 0 27 23v14Z" fill="#9b4118" stroke="#63301c" stroke-width="5"/>
+      <rect x="18" y="52" width="124" height="56" rx="9" fill="#773619" stroke="#63301c" stroke-width="5"/>
+      <path d="M34 18h14v89H34zm78 0h14v89h-14zM18 49h124v10H18z" fill="#ffcc52"/>
+      <rect x="66" y="45" width="28" height="28" rx="6" fill="#ffe58f" stroke="#874201" stroke-width="3"/>
+      <path d="M80 53a4 4 0 0 0-2 7v6h4v-6a4 4 0 0 0-2-7" fill="#63301c"/>
+      <path d="M9 12v14M2 19h14m134 63v15m-7-8h14M146 8v13m-6-6h12" stroke="#a85d00" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <span>Abrir baú</span>
+  </button>
+  <div id="detalhesBauMimo" hidden>
+    <p id="pontosBauMimo" tabindex="-1"></p>
+    <p id="remetenteBauMimo"></p>
+    <p id="mensagemBauMimo"></p>
+  </div>
+  <div class="acoes-dialogo"><button type="button" id="fecharBauMimo">Fechar</button></div>
+</dialog>
+
 <dialog id="janelaRedefinirSenha" class="menu-dialogo conta-dialogo" aria-labelledby="tituloNovaSenha">
 <h2 id="tituloNovaSenha">Criar nova senha</h2><p>Escolha uma senha de 8 a 128 caracteres. O link é válido por 30 minutos e só pode ser usado uma vez.</p>
 <form id="formNovaSenha"><label for="novaSenhaLink">Nova senha</label><div class="senha-linha"><input id="novaSenhaLink" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><button id="mostrarNovaSenhaLink" type="button" aria-pressed="false">Mostrar</button></div><label for="confirmarNovaSenhaLink">Confirmar nova senha</label><input id="confirmarNovaSenhaLink" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><button id="confirmarRedefinicao" class="enviar-conta" type="submit">Salvar nova senha</button></form>

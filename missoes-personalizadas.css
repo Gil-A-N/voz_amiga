@@ -54,3 +54,11 @@
 }
 .icone-missao-personalizado { width: 48px; height: 48px; object-fit: contain; vertical-align: middle; flex: none; }
 .linha-edicao-missao .icone-missao-personalizado { width: 23px; height: 23px; margin-right: 5px; }
+
+#janelaBauMimo { width: min(90vw, 440px); margin: auto; text-align: center; overflow-wrap: anywhere; }
+#janelaBauMimo[open] { animation: subir-bau-mimo .55s ease-out both; }
+#abrirBauMimo { display: grid; justify-items: center; gap: 6px; margin: 8px auto; padding: 10px 24px; background: #fff4c9; color: #693600; border: 2px solid #ad6600; border-radius: 16px; font: inherit; font-weight: 800; }
+#abrirBauMimo svg { filter: drop-shadow(0 0 11px #eaa51c); }
+#pontosBauMimo { font-size: 1.6rem; font-weight: 800; color: #14532d; }
+@keyframes subir-bau-mimo { from { opacity: 0; transform: translateY(45vh) scale(.8); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #janelaBauMimo[open] { animation: none; } }
