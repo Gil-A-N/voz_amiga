@@ -4,6 +4,8 @@
   const criar=(tag,texto)=>{const n=document.createElement(tag);if(texto!==undefined)n.textContent=texto;return n;};
   const dialogo=el('janelaFichaSaude'),form=el('formFichaSaude'),campos=el('camposFichaSaude');
   const status=texto=>{el('estadoFichaSaude').textContent=texto;};
+  const confirmacao=el('confirmacaoFichaSaude');
+  const resultadoSalvamento=(texto='',estado='')=>{confirmacao.dataset.estado=estado;confirmacao.textContent=texto;};
   let usuario=null,geracao=0,revisao=0,alvo=null,consulta=0,linhaId=0;
   const api=async(rota,dados)=>{
     const r=await fetch(rota,{credentials:'same-origin',signal:AbortSignal.timeout(12000),...(dados?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados)}:{})});
@@ -44,14 +46,14 @@
     catch(e){if(g===geracao)status(e.message+' Feche e abra a ficha para tentar novamente.');}
   };
   el('fecharFichaSaude').onclick=()=>dialogo.close();
-  dialogo.addEventListener('close',()=>{geracao++;campos.disabled=true;form.reset();el('listaContinuosSaude').replaceChildren();el('listaAtuaisSaude').replaceChildren();});
+  dialogo.addEventListener('close',()=>{resultadoSalvamento();geracao++;campos.disabled=true;form.reset();el('listaContinuosSaude').replaceChildren();el('listaAtuaisSaude').replaceChildren();});
   form.onsubmit=async e=>{
     e.preventDefault();if(usuario?.papel!=='usuario'||campos.disabled||!form.reportValidity())return;
     const medicamentos=g=>({resposta:el(g.select).value,itens:el(g.select).value==='sim'?[...el(g.lista).children].map(row=>Object.fromEntries([...row.querySelectorAll('input')].map(c=>[c.dataset.campo,c.value.trim()]))):[]});
     const dados={revisao,idade:el('saudeIdade').value===''?null:Number(el('saudeIdade').value),tipoSanguineo:el('saudeTipoSanguineo').value,marcapasso:el('saudeMarcapasso').value,condicoesEstado:el('saudeCondicoesEstado').value,condicoes:[...form.querySelectorAll('[name=condicaoSaude]:checked')].map(c=>c.value),outrasCondicoes:el('saudeOutrasCondicoes').value,continuos:medicamentos(grupos[0]),atuais:medicamentos(grupos[1]),alergias:el('saudeAlergias').value,observacoes:el('saudeObservacoes').value,compartilhar:el('saudeCompartilhar').checked};
-    const g=geracao;campos.disabled=true;status('Salvando sua ficha...');
-    try{const d=await api('/api/saude',dados);if(g!==geracao)return;revisao=d.ficha.revisao;usuario.idade=d.pessoa.idade;if(window.vozAmigaUsuario?.id===usuario.id)window.vozAmigaUsuario.idade=d.pessoa.idade;status(`Ficha salva em ${new Date(d.ficha.atualizadoEm).toLocaleString('pt-BR')}. ${d.ficha.compartilhar?'Seus familiares e cuidadores vinculados podem consultar.':'O compartilhamento está desativado.'}`);}
-    catch(e){if(g===geracao)status(e.message);}
+    const g=geracao;campos.disabled=true;resultadoSalvamento('Salvando suas informações…');
+    try{const d=await api('/api/saude',dados);if(g!==geracao)return;revisao=d.ficha.revisao;usuario.idade=d.pessoa.idade;if(window.vozAmigaUsuario?.id===usuario.id)window.vozAmigaUsuario.idade=d.pessoa.idade;status(`Última atualização: ${new Date(d.ficha.atualizadoEm).toLocaleString('pt-BR')}.`);resultadoSalvamento('✓ Suas informações foram salvas com sucesso.', 'sucesso');}
+    catch(e){if(g===geracao)resultadoSalvamento(e.message,'erro');}
     finally{if(g===geracao)campos.disabled=false;}
   };
   const respostas={sim:'Sim',nao:'Não',naoInformado:'Não informado'};
