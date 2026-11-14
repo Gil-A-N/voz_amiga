@@ -4,7 +4,11 @@
   const contatosMarcados = new Set();
   let familiares = [], consultaFamilia = 0;
   let usuarioAtual = null, envioAlerta = false, contaAlerta = 0;
-  const nomeVisivel = nome => String(nome || '').trim().replace(/^./u, letra => letra.toLocaleUpperCase('pt-BR'));
+  const nomeVisivel = valor => String(valor || '').trim().split(/\s+/u).map((parte, i) => {
+    const minuscula = parte.toLocaleLowerCase('pt-BR');
+    if (i && /^(da|das|de|do|dos|e)$/u.test(minuscula)) return minuscula;
+    return minuscula.replace(/(^|[-'’])(\p{L})/gu, (_, prefixo, letra) => prefixo + letra.toLocaleUpperCase('pt-BR'));
+  }).join(' ');
   const compararNome = nome => String(nome || '').trim().replace(/\s+/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
   const parentescos = { 'filha-filho': 'Filha ou filho', 'neta-neto': 'Neta ou neto', conjuge: 'Cônjuge', cuidador: 'Cuidador(a)', outro: 'Outro' };
   const parentescoContato = contato => {

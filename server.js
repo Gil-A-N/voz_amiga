@@ -43,6 +43,20 @@ if (!banco.apoio) banco.apoio = {configs:{},rotinas:{},pedidos:[]};
 if (!banco.estados || typeof banco.estados !== 'object') banco.estados = {};
 if (!Array.isArray(banco.mimos)) banco.mimos = [];
 if (!Array.isArray(banco.alertasEmergencia)) banco.alertasEmergencia = [];
+const formatarNome = valor => String(valor || '').trim().split(/\s+/u).map((parte, i) => {
+  const minuscula = parte.toLocaleLowerCase('pt-BR');
+  if (i && /^(da|das|de|do|dos|e)$/u.test(minuscula)) return minuscula;
+  return minuscula.replace(/(^|[-'’])(\p{L})/gu, (_, prefixo, letra) => prefixo + letra.toLocaleUpperCase('pt-BR'));
+}).join(' ');
+const revisarNome = pessoa => { if (typeof pessoa?.nome === 'string') pessoa.nome = formatarNome(pessoa.nome); };
+for (const pessoa of banco.usuarios) {
+  revisarNome(pessoa);
+  if (pessoa.apelido) pessoa.apelido = formatarNome(pessoa.apelido);
+}
+for (const registro of [...banco.mimos, ...banco.alertasEmergencia, ...(banco.apoio.pedidos || [])]) {
+  revisarNome(registro);
+  for (const item of registro.respostas || []) revisarNome(item);
+}
 let gravacao = Promise.resolve();
 let gravacaoSessoes = Promise.resolve();
 const gravarSessoes = () => {
@@ -404,7 +418,7 @@ const servidor = http.createServer(async (req, res) => {
         if (!limitarTentativas('cadastros')) return resposta(res, 429, { erro: 'Aguarde um minuto antes de cadastrar novamente.' });
         const email = texto(dados.email, 254).toLowerCase();
         const senha = typeof dados.senha === 'string' ? dados.senha : '';
-        const nome = texto(dados.nome, 100);
+        const nome = formatarNome(texto(dados.nome, 100));
         const papel = dados.papel === 'familiar' ? 'familiar' : 'usuario';
         if (!/^\S+@\S+\.\S+$/.test(email) || nome.length < 2 || senha.length < 8 || senha.length > 128) return resposta(res, 400, { erro: 'Confira nome, e-mail e senha de pelo menos 8 caracteres.' });
         if (banco.usuarios.some(u => u.email === email)) return resposta(res, 409, { erro: 'Este e-mail já está cadastrado. Use Entrar.' });
@@ -424,7 +438,7 @@ const servidor = http.createServer(async (req, res) => {
         const usuario = {
           id: crypto.randomUUID(), nome, email, papel,
           sexo: ['Feminino','Masculino','Outro','Prefiro não informar'].includes(dados.sexo) ? dados.sexo : '',
-          idade, apelido: texto(dados.apelido, 80), vinculo: papel === 'familiar' ? vinculo : '',
+          idade, apelido: formatarNome(texto(dados.apelido, 80)), vinculo: papel === 'familiar' ? vinculo : '',
           ...(pessoaVinculada ? { vinculos: [{id:pessoaVinculada.id,vinculo}] } : {}),
           senha: `${salt}:${hash.toString('hex')}`
         };
