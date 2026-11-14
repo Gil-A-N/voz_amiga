@@ -346,10 +346,25 @@
     return el;
   };
   let compromissos = [];
-  document.addEventListener('vozamiga:conta-alterada', () => { compromissos = []; });
+  const compromissoDe = recompensa => compromissos.find(r => r.id === recompensa.id && r.responsavelId === recompensa.responsavel?.id &&
+        r.nome === recompensa.nome && r.data === recompensa.data && r.pontos === recompensa.pontos && r.punicao === (recompensa.punicao || ''));
+  const renderizarCompromissoProximo = (recompensa = proximaRecompensa()) => {
+    const aviso = porId('compromissoProximaRecompensa');
+    const compromisso = recompensa && compromissoDe(recompensa);
+    const responsavel = compromisso?.responsavel || recompensa?.responsavel?.nome;
+    const confirmado = Boolean(compromisso?.confirmadoEm);
+    aviso.hidden = !recompensa?.responsavel?.id;
+    aviso.dataset.estado = confirmado ? 'sucesso' : '';
+    const mensagem = aviso.hidden ? '' : confirmado
+      ? `✓ ${responsavel} confirmou o compromisso.`
+      : `Aguardando confirmação de ${responsavel || 'quem oferece a recompensa'}.`;
+    if (aviso.textContent !== mensagem) aviso.textContent = mensagem;
+  };
+  document.addEventListener('vozamiga:conta-alterada', () => { compromissos = []; renderizarCompromissoProximo(); });
   document.addEventListener('vozamiga:compromissos-recompensa', e => {
     if (JSON.stringify(compromissos) === JSON.stringify(e.detail)) return;
     compromissos = e.detail;
+    renderizarCompromissoProximo();
     if (porId('janelaRecompensas').open) renderizarRecompensas();
   });
   const renderizarRecompensas = () => {
@@ -364,8 +379,7 @@
       item.append(elemento('strong', '', recompensa.nome));
       item.append(elemento('small', '', `${formatarDia(recompensa.data)} · ${formatarPontos(recompensa.pontos)} pts exigidos · ${formatarPontos(pontos)} pts conquistados${recompensa.data < hojeISO() ? ' · data encerrada' : ''}`));
       item.append(elemento('small', '', recompensa.responsavel?.nome ? `Oferecida por: ${recompensa.responsavel.nome}${recompensa.responsavel.vinculo ? ' · ' + recompensa.responsavel.vinculo : ''}` : 'Quem oferece: ainda não escolhido'));
-      const compromisso = compromissos.find(r => r.id === recompensa.id && r.responsavelId === recompensa.responsavel?.id &&
-        r.nome === recompensa.nome && r.data === recompensa.data && r.pontos === recompensa.pontos && r.punicao === (recompensa.punicao || ''));
+      const compromisso = compromissoDe(recompensa);
       if (compromisso?.confirmadoEm) {
         const aviso = elemento('p', 'confirmacao-salvamento', `✓ ${compromisso.responsavel} confirmou o compromisso.`);
         aviso.dataset.estado = 'sucesso'; item.append(aviso);
@@ -488,6 +502,7 @@
     porId('textoPontosAcumulados').textContent = recompensa ? `${formatarPontos(resumo.acumulados)} de ${formatarPontos(recompensa.pontos)} pts` : `${formatarPontos(resumo.acumulados)} pts acumulados`;
     porId('pontosFaltantes').textContent = !recompensa ? 'Cadastre uma recompensa' : resumo.acumulados >= recompensa.pontos ? 'Meta alcançada!' : `Faltam ${formatarPontos(recompensa.pontos - resumo.acumulados)} pts`;
     porId('previsaoPontos').textContent = recompensa ? `${resumo.dias} ${resumo.dias === 1 ? 'dia planejado' : 'dias planejados'} · ${formatarPontos(resumo.possiveis)} pts possíveis nas missões` : 'Abra Recompensas para escolher uma data e uma meta.';
+    renderizarCompromissoProximo(recompensa);
     porId('nomeProximaRecompensa').textContent = recompensa?.nome || 'Nenhuma recompensa futura cadastrada';
     porId('textoRecompensa').textContent = !recompensa
       ? 'Abra Recompensas para criar uma meta.'
