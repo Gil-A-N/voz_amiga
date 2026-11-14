@@ -62,3 +62,18 @@
 #pontosBauMimo { font-size: 1.6rem; font-weight: 800; color: #14532d; }
 @keyframes subir-bau-mimo { from { opacity: 0; transform: translateY(45vh) scale(.8); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #janelaBauMimo[open] { animation: none; } }
+
+#mensagemBauMimo:empty { display: none; }
+#mensagemBauMimo:not(:empty) {
+  margin: 14px 0 20px;
+  padding: 14px 16px;
+  border: 1px solid #9bc7ed;
+  border-radius: 12px;
+  background: #eaf5ff;
+  color: #173b78;
+  font-size: 1.25em;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
