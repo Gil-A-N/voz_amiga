@@ -1,6 +1,7 @@
 /* Missões personalizadas do Voz Amiga: dados guardados só neste navegador. */
 (() => {
   const porId = id => document.getElementById(id);
+  const tituloRecompensa = nome => nome.replace(/^./u, letra => letra.toLocaleUpperCase('pt-BR'));
   let dono = 'visitante';
   let nomeUsuarioVoz = '';
   const chaveMissoes = () => dono === 'visitante' ? 'vozAmiga:missoesPersonalizadas:v1' : `vozAmiga:missoesPersonalizadas:v1:${dono}`;
@@ -376,7 +377,7 @@
     for (const recompensa of ordenadas) {
       const item = elemento('div', 'item-recompensa');
       const pontos = resumoPontosPlanejados(recompensa.data).acumulados;
-      item.append(elemento('strong', '', recompensa.nome));
+      item.append(elemento('strong', '', tituloRecompensa(recompensa.nome)));
       item.append(elemento('small', '', `${formatarDia(recompensa.data)} · ${formatarPontos(recompensa.pontos)} pts exigidos · ${formatarPontos(pontos)} pts conquistados${recompensa.data < hojeISO() ? ' · data encerrada' : ''}`));
       item.append(elemento('small', '', recompensa.responsavel?.nome ? `Oferecida por: ${recompensa.responsavel.nome}${recompensa.responsavel.vinculo ? ' · ' + recompensa.responsavel.vinculo : ''}` : 'Quem oferece: ainda não escolhido'));
       const compromisso = compromissoDe(recompensa);
@@ -503,7 +504,7 @@
     porId('pontosFaltantes').textContent = !recompensa ? 'Cadastre uma recompensa' : resumo.acumulados >= recompensa.pontos ? 'Meta alcançada!' : `Faltam ${formatarPontos(recompensa.pontos - resumo.acumulados)} pts`;
     porId('previsaoPontos').textContent = recompensa ? `${resumo.dias} ${resumo.dias === 1 ? 'dia planejado' : 'dias planejados'} · ${formatarPontos(resumo.possiveis)} pts possíveis nas missões` : 'Abra Recompensas para escolher uma data e uma meta.';
     renderizarCompromissoProximo(recompensa);
-    porId('nomeProximaRecompensa').textContent = recompensa?.nome || 'Nenhuma recompensa futura cadastrada';
+    porId('nomeProximaRecompensa').textContent = recompensa ? tituloRecompensa(recompensa.nome) : 'Nenhuma recompensa futura cadastrada';
     porId('textoRecompensa').textContent = !recompensa
       ? 'Abra Recompensas para criar uma meta.'
       : resumo.acumulados >= recompensa.pontos
@@ -629,7 +630,7 @@
       } else porId('nomeRecompensa').focus();
       return;
     }
-    if (botaoAcao.dataset.acao === 'removerRecompensa' && confirm(`Remover a recompensa "${recompensa.nome}"?`)) {
+    if (botaoAcao.dataset.acao === 'removerRecompensa' && confirm(`Remover a recompensa "${tituloRecompensa(recompensa.nome)}"?`)) {
       const anteriores = recompensas;
       recompensas = recompensas.filter(item => item.id !== recompensa.id);
       try { persistirEstado(); }
@@ -1011,11 +1012,11 @@
     }
     if (/punicao/.test(q)) {
       const r = proximaRecompensa();
-      return r?.punicao ? `A punição combinada para a recompensa ${r.nome} é: ${r.punicao}.` : 'Não há punição cadastrada para a próxima recompensa.';
+      return r?.punicao ? `A punição combinada para a recompensa ${tituloRecompensa(r.nome)} é: ${r.punicao}.` : 'Não há punição cadastrada para a próxima recompensa.';
     }
     if (/quem/.test(q) && /recompensa/.test(q)) {
       const r = proximaRecompensa();
-      return r?.responsavel?.nome ? `${r.responsavel.nome} vai oferecer sua recompensa ${r.nome}.` : 'O responsável pela próxima recompensa ainda não foi escolhido.';
+      return r?.responsavel?.nome ? `${r.responsavel.nome} vai oferecer sua recompensa ${tituloRecompensa(r.nome)}.` : 'O responsável pela próxima recompensa ainda não foi escolhido.';
     }
     const declaracao = /\b(?:conclui|terminei|finalizei|completei|realizei|tomei|bebi|caminhei|fiz|marque|marcar|concluir)\b/.test(q) && !/\b(?:quantas|quantos|quais|como|posso)\b/.test(q);
     if (escolhaConclusaoVoz) {
@@ -1030,7 +1031,7 @@
       const r = proximaRecompensa();
       if (!r) return 'Você ainda não cadastrou uma recompensa futura.';
       const faltam = Math.max(0, r.pontos - resumoPontosPlanejados(r.data).acumulados);
-      return faltam ? `Faltam ${formatarPontos(faltam)} pontos para sua recompensa ${r.nome}.` : `Você já alcançou os pontos necessários para sua recompensa ${r.nome}.`;
+      return faltam ? `Faltam ${formatarPontos(faltam)} pontos para sua recompensa ${tituloRecompensa(r.nome)}.` : `Você já alcançou os pontos necessários para sua recompensa ${tituloRecompensa(r.nome)}.`;
     }
     const hoje = ordenadas(), pendentes = hoje.filter(m => !concluidas.includes(m.id));
     const horarioAtual = new Date();
@@ -1066,7 +1067,7 @@
     if (/ponto|pontuacao/.test(q)) return `Você conquistou ${porId('pontos').textContent} pontos hoje.${proximaRecompensa() ? ` ${porId('textoPontosAcumulados').textContent} acumulados para a próxima recompensa.` : ' Você ainda não cadastrou uma recompensa futura.'}`;
     if (/recompensa|meta/.test(q)) {
       const r = proximaRecompensa();
-      return r ? `Sua próxima recompensa é ${r.nome}, em ${formatarDia(r.data)}. ${porId('pontosFaltantes').textContent}.` : 'Você ainda não cadastrou uma recompensa futura.';
+      return r ? `Sua próxima recompensa é ${tituloRecompensa(r.nome)}, em ${formatarDia(r.data)}. ${porId('pontosFaltantes').textContent}.` : 'Você ainda não cadastrou uma recompensa futura.';
     }
     if (/atrasad|atraso/.test(q)) {
       const atrasadas = pendentes.filter(m => minutosDe(m) < minutosAgora);

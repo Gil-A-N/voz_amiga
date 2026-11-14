@@ -107,7 +107,7 @@
         card.append(form);
       }
       const combinadas=recompensas.filter(r=>(r.responsavel?.id||r.responsavelId)===p.id);
-      if(combinadas.length)card.append(criar('p','🏆 Responsável por: '+combinadas.map(r=>r.nome).join(', ')));
+      if(combinadas.length)card.append(criar('p','🏆 Responsável por: '+combinadas.map(r=>nome(r.nome)).join(', ')));
       pessoas.append(card);
     });
     el('formPedidoApoio').hidden=usuario.papel!=='usuario';el('enviarPedidoApoio').disabled=!d.pessoas.length;
@@ -117,7 +117,7 @@
     for (const r of combinados) {
       const card=criar('article','','pessoa-apoio recompensa-apoio');
       const dia=/^\d{4}-\d{2}-\d{2}$/.test(r.data) ? r.data.split('-').reverse().join('/') : 'Não informada';
-      card.append(criar('h4',r.nome),criar('p','Data combinada: '+dia));
+      card.append(criar('h4',nome(r.nome)),criar('p','Data combinada: '+dia));
       if(Number.isFinite(r.pontos))card.append(criar('p','Meta: '+r.pontos+' pontos'));
       card.append(criar('p','Responsável: '+(nome(r.responsavel)||'Ainda não escolhido')));
       if(r.punicao)card.append(criar('p','Punição combinada: '+r.punicao));
