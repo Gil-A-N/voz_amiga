@@ -256,7 +256,16 @@ const servidor = http.createServer(async (req, res) => {
         const permissoes = atual.papel === 'usuario' ? {} : config.contatos[atual.id]?.permissoes || {};
         const rotina = banco.apoio.rotinas[pessoa.id] || {};
         const compartilhados = {};
-        for (const campo of ['missoes','exames','recompensas']) if (permissoes[campo]) compartilhados[campo] = rotina[campo] || [];
+        for (const campo of ['missoes','exames']) if (permissoes[campo]) compartilhados[campo] = rotina[campo] || [];
+        if (permissoes.recompensas) {
+          const salvas = banco.estados[pessoa.id]?.estado?.recompensas;
+          compartilhados.recompensas = Array.isArray(salvas) ? salvas.filter(r => r && typeof r.nome === 'string').map(r => ({
+            nome: texto(r.nome,100), data: texto(r.data,10),
+            responsavelId: texto(r.responsavel?.id,100),
+            responsavel: membros.find(u => u.id === r.responsavel?.id)?.nome || '',
+            detalhe: Number.isFinite(r.pontos) ? `Meta: ${r.pontos} pontos${texto(r.punicao,100) ? " · Punição: " + texto(r.punicao,100) : ""}` : ''
+          })) : rotina.recompensas || [];
+        }
         if (Object.keys(compartilhados).length) compartilhados.atualizadoEm = rotina.atualizadoEm || null;
         return resposta(res,200,{papel:atual.papel,acompanhados:lista,telefone:atual.papel==='usuario'?atual.telefoneApoio||'':'',pessoas,pedidos,compartilhados,temCompartilhamento:atual.papel==='usuario' && membros.some(u => Object.values(config.contatos[u.id]?.permissoes || {}).some(Boolean))});
       }

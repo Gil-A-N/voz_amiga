@@ -53,7 +53,7 @@
     el('resumoPedidosPainel').textContent = `${pendentes.length} pedido(s) aguardando sua resposta · ${d.pedidos.length} no histórico.`;
     const campos=d.compartilhados;
     el('resumoRotinaPainel').textContent = campos.missoes || campos.exames ? `${campos.missoes?.length||0} missão(ões) · ${campos.exames?.length||0} exame(s) compartilhado(s).` : 'Missões e exames ainda não foram autorizados para sua conta.';
-    el('resumoRecompensasPainel').textContent = campos.recompensas ? `${campos.recompensas.length} recompensa(s) compartilhada(s).` : 'Recompensas ainda não foram autorizadas para sua conta.';
+    el('resumoRecompensasPainel').textContent = campos.recompensas ? `${campos.recompensas.length} recompensa(s) compartilhada(s).` : 'Peça à pessoa acompanhada para autorizar Recompensas e combinados na Rede de Apoio.';
     el('estadoPainelFamiliar').textContent = 'Painel atualizado às '+new Date().toLocaleTimeString('pt-BR');
   };
   const renderizar=d=>{
@@ -90,8 +90,8 @@
     });
     el('formPedidoApoio').hidden=usuario.papel!=='usuario';el('enviarPedidoApoio').disabled=!d.pessoas.length;
     const painel=el('recompensasRedeApoio');painel.replaceChildren();
-    if(!recompensas.length)painel.append(criar('p',usuario.papel==='usuario'?'Cadastre recompensas para combinar com sua rede.':'Nenhuma recompensa compartilhada.'));
-    recompensas.forEach(r=>painel.append(criar('p',`${r.nome} · ${r.data} · Responsável: ${nome(r.responsavel?.nome||r.responsavel||'Ainda não escolhido')}`)));
+    if(!recompensas.length)painel.append(criar('p',usuario.papel==='usuario'?'Cadastre recompensas para combinar com sua rede.':(d.compartilhados.recompensas ? 'Nenhuma recompensa cadastrada para esta pessoa.' : 'Peça à pessoa acompanhada para abrir Rede de Apoio, marcar Recompensas e combinados no seu cartão e salvar.')));
+    recompensas.forEach(r=>painel.append(criar('p',`${r.nome} · ${r.data} · Responsável: ${nome(r.responsavel?.nome||r.responsavel||'Ainda não escolhido')}${r.detalhe?' · '+r.detalhe:''}`)));
     const compartilhados=el('dadosCompartilhadosApoio');compartilhados.replaceChildren();
     if(usuario.papel==='familiar'){
       if(!Object.keys(d.compartilhados).length)compartilhados.append(criar('p','A pessoa acompanhada ainda não autorizou compartilhar informações com você.'));

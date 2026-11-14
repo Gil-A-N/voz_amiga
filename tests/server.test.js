@@ -27,6 +27,13 @@ test('contas, versões da rotina, isolamento de fotos e revogação de vínculos
   assert.equal((await api('/api/apoio/configurar',{id:fid,permissoes:{missoes:true}},uc)).status,200);
   assert.equal((await api('/api/apoio/rotina',{missoes:[{nome:'Água',hora:'10:00'}]},uc)).status,200);
   assert.equal((await api('/api/apoio',undefined,fc)).body.compartilhados.missoes.length,1);
+  const recompensa={nome:'Passeio',data:'2026-12-01',pontos:20,responsavel:{id:fid}};
+  assert.equal((await api('/api/estado',{revisao:2,estado:{...estado,recompensas:[recompensa]}},uc)).status,200);
+  assert.equal((await api('/api/apoio',undefined,fc)).body.compartilhados.recompensas,undefined);
+  assert.equal((await api('/api/apoio/configurar',{id:fid,permissoes:{recompensas:true}},uc)).status,200);
+  assert.deepEqual((await api('/api/apoio',undefined,fc)).body.compartilhados.recompensas.map(r=>r.nome),['Passeio']);
+  assert.equal((await api('/api/apoio/configurar',{id:fid,permissoes:{}},uc)).status,200);
+  assert.equal((await api('/api/apoio',undefined,fc)).body.compartilhados.recompensas,undefined);
   const mimo={pessoaId:uid,pontos:10,chave:'12345678-1234-1234-1234-123456789012'};
   assert.equal((await api('/api/mimos',mimo,fc)).status,201);assert.equal((await api('/api/mimos',mimo,fc)).status,200);
   assert.equal((await api('/api/mimos',undefined,uc)).body.mimos.length,1);
