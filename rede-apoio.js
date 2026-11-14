@@ -60,7 +60,7 @@
     atualizarPainel(d);
     const pessoas=el('pessoasRedeApoio');pessoas.replaceChildren();
     if(usuario.papel==='usuario'){
-      const form=criar('form');form.className='form-nova-missao';const label=criar('label','Meu telefone para a rede de apoio');const campo=criar('input');campo.type='tel';campo.value=d.telefone||'';campo.maxLength=25;label.append(campo);const botao=criar('button','Salvar meu telefone');botao.type='submit';form.append(label,botao);
+      const form=criar('form');form.className='form-nova-missao';const label=criar('label','Meu telefone para a rede de apoio');const campo=criar('input');campo.type='tel';campo.value=d.telefone||'';campo.maxLength=25;label.append(campo);const botao=criar('button','Salvar meu telefone');botao.type='submit';campo.setAttribute('aria-describedby','orientacaoMeuTelefoneApoio');const orientacao=criar('p','Digite aqui o seu número com DDD. Assim, seus familiares e cuidadores vinculados podem ligar ou mandar mensagem para você pelo WhatsApp.');orientacao.id='orientacaoMeuTelefoneApoio';form.append(label,orientacao,botao);
       form.addEventListener('submit',async e=>{e.preventDefault();const g=geracao;botao.disabled=true;try{await api('/api/apoio/perfil',{telefone:campo.value});if(g===geracao){await carregar(true);estado('Seu telefone foi salvo para os vinculados.');}}catch(e){if(g===geracao)estado(e.message);}finally{botao.disabled=false;}});pessoas.append(form);
     }
     if(!d.pessoas.length)pessoas.append(criar('p','Nenhuma pessoa vinculada. Crie o vínculo em Minha Família.'));
@@ -74,7 +74,7 @@
       if(usuario.papel==='usuario'){
         destinatarios.add(new Option(nome(p.nome),p.id));
         const form=criar('form');form.className='form-nova-missao';
-        const telefoneLabel=criar('label','Telefone com DDD (opcional)'),campo=criar('input');campo.type='tel';campo.value=telefone;campo.maxLength=25;campo.setAttribute('aria-label',`Telefone de ${nome(p.nome)}`);telefoneLabel.append(campo);form.append(telefoneLabel);
+        const telefoneLabel=criar('label',`Telefone de ${nome(p.nome)} com DDD (opcional)`),campo=criar('input');campo.type='tel';campo.value=telefone;campo.maxLength=25;const orientacao=criar('p',`Digite o número de ${nome(p.nome)}, incluindo o DDD. Depois de salvar, use Ligar ou WhatsApp no cartão para falar com essa pessoa.`);orientacao.id=`orientacaoTelefoneApoio-${p.id}`;campo.setAttribute('aria-describedby',orientacao.id);telefoneLabel.append(campo);form.append(telefoneLabel,orientacao);
         const principal=criar('input');principal.type='checkbox';principal.checked=Boolean(p.principal);const lp=criar('label');lp.append(principal,document.createTextNode(' Contato principal'));form.append(lp);
         form.append(criar('p','Permitir que esta pessoa consulte:'));
         const checks={};for(const [key,label] of [['missoes','Missões do dia'],['exames','Informações de exames (sem fotos)'],['recompensas','Recompensas e combinados']]){
