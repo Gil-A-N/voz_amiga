@@ -82,8 +82,13 @@
           const check=criar('input');check.type='checkbox';check.checked=Boolean(p.permissoes?.[key]);checks[key]=check;const l=criar('label');l.append(check,document.createTextNode(' '+label));form.append(l);
         }
         const salvar=criar('button','Salvar contato e permissões');salvar.type='submit';
-        const aviso=criar('strong',avisosContato.get(p.id));aviso.setAttribute('role','status');form.append(salvar,aviso);
-        const informar=t=>{if(t)avisosContato.set(p.id,t);else avisosContato.delete(p.id);aviso.textContent=t;};
+        const salvo=avisosContato.get(p.id);
+        const aviso=criar('p',salvo?.texto,'confirmacao-salvamento');
+        aviso.setAttribute('role','status');aviso.dataset.estado=salvo?.tipo||'';form.append(salvar,aviso);
+        const informar=(texto,tipo='')=>{
+          if(texto)avisosContato.set(p.id,{texto,tipo});else avisosContato.delete(p.id);
+          aviso.dataset.estado=tipo;aviso.textContent=texto;
+        };
         form.addEventListener('input',()=>informar(''));
         form.addEventListener('submit',async e=>{
           e.preventDefault();if(salvar.disabled)return;
@@ -91,11 +96,11 @@
           try{
             await api('/api/apoio/configurar',{id:p.id,telefone:campo.value,principal:principal.checked,permissoes:Object.fromEntries(Object.entries(checks).map(([k,c])=>[k,c.checked]))});
           }catch(e){
-            if(g===geracao)informar('Não foi possível salvar o contato e as permissões. '+e.message);
+            if(g===geracao)informar('Não foi possível salvar o contato e as permissões. '+e.message,'erro');
             return;
           }finally{salvar.disabled=false;}
           if(g!==geracao)return;
-          informar('✓ Contato e permissões salvos com sucesso!');
+          informar('✓ Contato e permissões salvos com sucesso.','sucesso');
           await carregar(true);
           if(g===geracao)sincronizar().catch(()=>{});
         });

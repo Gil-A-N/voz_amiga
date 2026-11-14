@@ -16,7 +16,7 @@
 .resumo-ficha-saude dd {margin:0;white-space:pre-wrap;}
 @media (max-width:550px){.resumo-ficha-saude {grid-template-columns:1fr;gap:5px;}.resumo-ficha-saude dd {margin-bottom:10px;}#formFichaSaude fieldset {padding:10px;}}
 
-#confirmacaoFichaSaude {margin:0;font-weight:700;}
-#confirmacaoFichaSaude:not(:empty) {margin:12px 0;padding:12px;border-radius:10px;background:#edf8ff;}
-#confirmacaoFichaSaude[data-estado="sucesso"] {background:#e6f6ec;color:#14532d;}
-#confirmacaoFichaSaude[data-estado="erro"] {background:#fff1ef;color:#8a2323;}
+.confirmacao-salvamento {margin:0;font-weight:700;}
+.confirmacao-salvamento:not(:empty) {margin:12px 0;padding:12px;border-radius:10px;background:#edf8ff;}
+.confirmacao-salvamento[data-estado="sucesso"] {background:#e6f6ec;color:#14532d;}
+.confirmacao-salvamento[data-estado="erro"] {background:#fff1ef;color:#8a2323;}

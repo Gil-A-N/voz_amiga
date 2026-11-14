@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/eloplay-logo.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="conta.css">
-  <link rel="stylesheet" href="saude.css">
+  <link rel="stylesheet" href="saude.css?v=2">
   <link rel="stylesheet" href="missoes-personalizadas.css">
   <style>
     .menu-dialogo { border: 0; border-radius: 22px; width: min(92vw, 480px); max-height: 85vh; padding: 28px; color: #173b78; box-shadow: 0 20px 60px #10345e55; }
@@ -492,7 +492,7 @@
       <p>Você pode retirar essa permissão e salvar novamente para interromper novas consultas. Os familiares consultam a ficha e não podem alterá-la.</p>
       <button id="salvarFichaSaude" type="submit">Salvar ficha de saúde</button>
     </fieldset>
-    <p id="confirmacaoFichaSaude" role="status"></p>
+    <p id="confirmacaoFichaSaude" class="confirmacao-salvamento" role="status"></p>
   </form>
   <div class="acoes-dialogo"><button id="fecharFichaSaude" type="button">Fechar</button></div>
 </dialog>
@@ -526,7 +526,7 @@
   <script src="sincronizacao.js"></script>
   <script src="script-missoes-personalizadas.js?v=20261007-mimo1"></script>
   <script src="emergencia.js?v=20261007-botoes1"></script>
-  <script src="rede-apoio.js?v=5"></script>
+  <script src="rede-apoio.js?v=6"></script>
   <script src="saude.js"></script>
   <script src="conta.js?v=multivinculo1"></script>
   <script src="recuperar-senha.js"></script>
