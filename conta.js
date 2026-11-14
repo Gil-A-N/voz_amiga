@@ -78,6 +78,7 @@
     el('janelaConta').close(); el('mensagemEntrar').hidden = true;
     el('janelaEntrar').showModal(); el('emailEntrar').focus();
   });
+  el('janelaEntrar').addEventListener('cancel', evento => evento.preventDefault());
   el('fecharEntrar').addEventListener('click', () => el('janelaEntrar').close());
   el('formEntrar').addEventListener('submit', async evento => {
     evento.preventDefault();
