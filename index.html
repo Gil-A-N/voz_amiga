@@ -541,6 +541,7 @@
       ];
       const selecionar = id => document.getElementById(id);
       selecionar("abrirConta").addEventListener("click", () => selecionar("janelaConta").showModal());
+      selecionar("janelaConta").addEventListener("cancel", e => e.preventDefault());
       selecionar("fecharConta").addEventListener("click", () => selecionar("janelaConta").close());
       selecionar("mostrarSenha").addEventListener("click", () => {
         const campo = selecionar("contaSenha");
@@ -584,7 +585,7 @@
         window.scrollTo({top: 0, behavior: "smooth"});
       });
       document.querySelectorAll("[data-fechar]").forEach(b => b.addEventListener("click", () => selecionar(b.dataset.fechar).close()));
-      document.querySelectorAll(".menu-dialogo:not(#janelaEntrar)").forEach(d => d.addEventListener("click", e => {
+      document.querySelectorAll(".menu-dialogo:not(#janelaEntrar):not(#janelaConta)").forEach(d => d.addEventListener("click", e => {
         if (e.target === d) {
           const r = d.getBoundingClientRect();
           if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
