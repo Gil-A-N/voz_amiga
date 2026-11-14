@@ -112,8 +112,47 @@
     });
     el('formPedidoApoio').hidden=usuario.papel!=='usuario';el('enviarPedidoApoio').disabled=!d.pessoas.length;
     const painel=el('recompensasRedeApoio');painel.replaceChildren();
-    if(!recompensas.length)painel.append(criar('p',usuario.papel==='usuario'?'Cadastre recompensas para combinar com sua rede.':(d.compartilhados.recompensas ? 'Nenhuma recompensa cadastrada para esta pessoa.' : 'Peça à pessoa acompanhada para abrir Rede de Apoio, marcar Recompensas e combinados no seu cartão e salvar.')));
-    recompensas.forEach(r=>painel.append(criar('p',`${r.nome} · ${r.data} · Responsável: ${nome(r.responsavel?.nome||r.responsavel||'Ainda não escolhido')}${r.detalhe?' · '+r.detalhe:''}`)));
+    const combinados=usuario.papel==='usuario' ? (d.recompensas||[]) : recompensas;
+    if(!combinados.length)painel.append(criar('p',usuario.papel==='usuario'?'Cadastre recompensas para combinar com sua rede.':(d.compartilhados.recompensas ? 'Nenhuma recompensa cadastrada para esta pessoa.' : 'Peça à pessoa acompanhada para abrir Rede de Apoio, marcar Recompensas e combinados no seu cartão e salvar.')));
+    for (const r of combinados) {
+      const card=criar('article','','pessoa-apoio recompensa-apoio');
+      const dia=/^\d{4}-\d{2}-\d{2}$/.test(r.data) ? r.data.split('-').reverse().join('/') : 'Não informada';
+      card.append(criar('h4',r.nome),criar('p','Data combinada: '+dia));
+      if(Number.isFinite(r.pontos))card.append(criar('p','Meta: '+r.pontos+' pontos'));
+      card.append(criar('p','Responsável: '+(nome(r.responsavel)||'Ainda não escolhido')));
+      if(r.punicao)card.append(criar('p','Punição combinada: '+r.punicao));
+      if(r.detalhe)card.append(criar('p',r.detalhe));
+      const aviso=criar('p','','confirmacao-salvamento');
+      aviso.setAttribute('role','status');
+      const confirmarVisual=()=>{
+        aviso.dataset.estado='sucesso';
+        aviso.textContent=usuario.papel==='familiar' && r.responsavelId===usuario.id
+          ? '✓ Você confirmou seu compromisso.'
+          : '✓ '+nome(r.responsavel)+' confirmou o compromisso.';
+      };
+      if(r.confirmadoEm)confirmarVisual();
+      const pendente=criar('p','Aguardando confirmação do responsável.');
+      if(!r.confirmadoEm && r.responsavelId)card.append(pendente);
+      if(r.versao && !r.confirmadoEm){
+        const botao=criar('button','Confirmar meu compromisso');
+        botao.type='button';
+        botao.addEventListener('click',async()=>{
+          const g=geracao;
+          botao.disabled=true;aviso.dataset.estado='';aviso.textContent='Salvando...';
+          try{
+            await api('/api/apoio/confirmar-recompensa',{pessoaId:d.pessoas[0].id,id:r.id,versao:r.versao});
+            if(g!==geracao)return;
+            confirmarVisual();pendente.remove();botao.hidden=true;
+            await carregar(true);
+          }catch(e){
+            if(g!==geracao)return;
+            botao.disabled=false;aviso.dataset.estado='erro';aviso.textContent=e.message;
+          }
+        });
+        card.append(botao);
+      }
+      card.append(aviso);painel.append(card);
+    }
     const compartilhados=el('dadosCompartilhadosApoio');compartilhados.replaceChildren();
     if(usuario.papel==='familiar'){
       if(!Object.keys(d.compartilhados).length)compartilhados.append(criar('p','A pessoa acompanhada ainda não autorizou compartilhar informações com você.'));
@@ -141,7 +180,7 @@
     if(ocupado)return;
     if(!forcar && el('janelaRedeApoio').contains(document.activeElement) && document.activeElement.matches('input,select,textarea'))return;
     const g=geracao;ocupado=true;
-    try{const d=await api('/api/apoio');if(g!==geracao)return;modelo=d;renderizar(d);}catch(e){if(g===geracao){estado(e.message);if(usuario?.papel==='familiar'){el('estadoPainelFamiliar').textContent=e.message;document.dispatchEvent(new CustomEvent('vozamiga:pessoa-selecionada',{detail:null}));}}}finally{ocupado=false;if(g!==geracao && usuario)carregar(true);}
+    try{const d=await api('/api/apoio');if(g!==geracao)return;modelo=d;renderizar(d);if(usuario.papel==='usuario')document.dispatchEvent(new CustomEvent('vozamiga:compromissos-recompensa',{detail:d.recompensas||[]}));}catch(e){if(g===geracao){estado(e.message);if(usuario?.papel==='familiar'){el('estadoPainelFamiliar').textContent=e.message;document.dispatchEvent(new CustomEvent('vozamiga:pessoa-selecionada',{detail:null}));}}}finally{ocupado=false;if(g!==geracao && usuario)carregar(true);}
   };
   const abrir=()=>{if(!el('janelaRedeApoio').open)el('janelaRedeApoio').showModal();estado('Carregando sua rede...');carregar(true).then(()=>{if(usuario)estado('Os pedidos são consultados pelas contas abertas neste servidor.');});};
   el('abrirRedeApoio').addEventListener('click',abrir);el('verRedeApoio').addEventListener('click',abrir);
@@ -151,6 +190,7 @@
     el(id).scrollIntoView?.({block:'start'});
   };
   for (const [botao,parte] of [['menuPedidosApoio','historicoRedeApoio'],['verPedidosPainel','historicoRedeApoio'],['menuRotinaApoio','dadosCompartilhadosApoio'],['verRotinaPainel','dadosCompartilhadosApoio'],['menuRecompensasApoio','recompensasRedeApoio'],['verRecompensasPainel','recompensasRedeApoio']]) el(botao).addEventListener('click',()=>abrirParte(parte));
+  el('abrirRecompensas').addEventListener('click',()=>carregar(true));
   el('atualizarRedeApoio').addEventListener('click',()=>carregar(true));
   const abrirMimo=async()=>{
     if(usuario?.papel!=='familiar')return;
@@ -179,5 +219,5 @@
   document.addEventListener('vozamiga:vinculos-alterados',()=>carregar(true));
   el('formPedidoApoio').addEventListener('submit',async e=>{e.preventDefault();const g=geracao,botao=el('enviarPedidoApoio');botao.disabled=true;try{await api('/api/apoio/pedir',{tipo:el('tipoPedidoApoio').value,destinatario:el('destinatarioPedidoApoio').value,mensagem:el('mensagemPedidoApoio').value});if(g!==geracao)return;el('mensagemPedidoApoio').value='';await carregar(true);estado('Pedido registrado. Acompanhe as respostas no histórico.');}catch(e){if(g===geracao)estado(e.message);}finally{botao.disabled=false;}});
   document.addEventListener('vozamiga:conta-alterada',e=>{usuario=e.detail||null;geracao++;modelo=null;avisosContato.clear();pessoaSelecionada='';ajustarPerfil();el('formPedidoApoio').reset();if(el('janelaRedeApoio').open)el('janelaRedeApoio').close();el('pessoasRedeApoio').replaceChildren();el('historicoRedeApoio').replaceChildren();el('recompensasRedeApoio').replaceChildren();el('dadosCompartilhadosApoio').replaceChildren();el('formPedidoApoio').hidden=true;carregar(true).then(()=>sincronizar()).catch(()=>{});});
-  setInterval(()=>{if(usuario){if(el('janelaRedeApoio').open || usuario.papel==='familiar')carregar();sincronizar().catch(()=>{});}},10000);
+  setInterval(()=>{if(usuario){if(el('janelaRedeApoio').open || el('janelaRecompensas').open || usuario.papel==='familiar')carregar();sincronizar().catch(()=>{});}},10000);
 })();

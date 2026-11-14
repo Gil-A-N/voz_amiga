@@ -40,6 +40,7 @@ const sessoes = new Map(Object.entries(sessoesSalvas).filter(([chave, valor]) =>
 const tentativas = new Map();
 if(!banco.fichasSaude || typeof banco.fichasSaude!=='object' || Array.isArray(banco.fichasSaude))banco.fichasSaude={};
 if (!banco.apoio) banco.apoio = {configs:{},rotinas:{},pedidos:[]};
+banco.apoio.compromissos ||= {};
 if (!banco.estados || typeof banco.estados !== 'object') banco.estados = {};
 if (!Array.isArray(banco.mimos)) banco.mimos = [];
 if (!Array.isArray(banco.alertasEmergencia)) banco.alertasEmergencia = [];
@@ -118,6 +119,14 @@ const corpoJson = async req => {
   return JSON.parse(texto);
 };
 const texto = (x, limite) => typeof x === 'string' ? x.trim().slice(0, limite) : '';
+const chaveRecompensa = (pessoaId, id) => JSON.stringify([pessoaId,id]);
+const versaoRecompensa = r => crypto.createHash('sha256').update(JSON.stringify([
+  r.nome,r.data,r.pontos,r.punicao||'',r.responsavel?.id
+])).digest('hex');
+const compromissoRecompensa = (pessoaId,r) => {
+  const salvo = banco.apoio.compromissos[chaveRecompensa(pessoaId,r.id)];
+  return salvo?.versao === versaoRecompensa(r) ? salvo.confirmadoEm : null;
+};
 const permitido = (req, res) => {
   if (req.headers.origin !== `${urlPublica.protocol}//${req.headers.host}`) {
     resposta(res, 403, { erro: 'Origem não autorizada' }); return false;
@@ -257,17 +266,22 @@ const servidor = http.createServer(async (req, res) => {
         const rotina = banco.apoio.rotinas[pessoa.id] || {};
         const compartilhados = {};
         for (const campo of ['missoes','exames']) if (permissoes[campo]) compartilhados[campo] = rotina[campo] || [];
-        if (permissoes.recompensas) {
-          const salvas = banco.estados[pessoa.id]?.estado?.recompensas;
-          compartilhados.recompensas = Array.isArray(salvas) ? salvas.filter(r => r && typeof r.nome === 'string').map(r => ({
-            nome: texto(r.nome,100), data: texto(r.data,10),
-            responsavelId: texto(r.responsavel?.id,100),
-            responsavel: membros.find(u => u.id === r.responsavel?.id)?.nome || '',
-            detalhe: Number.isFinite(r.pontos) ? `Meta: ${r.pontos} pontos${texto(r.punicao,100) ? " · Punição: " + texto(r.punicao,100) : ""}` : ''
-          })) : rotina.recompensas || [];
-        }
+        const salvas = banco.estados[pessoa.id]?.estado?.recompensas;
+        const recompensas = (salvas || []).filter(r => r && typeof r.nome === 'string').map(r => {
+          const responsavel = membros.find(u => u.id === r.responsavel?.id);
+          const podeConfirmar = permissoes.recompensas === true && responsavel?.id === atual.id && Boolean(texto(r.id,100));
+          return {
+            id: texto(r.id,100), nome: texto(r.nome,100), data: texto(r.data,10),
+            responsavelId: responsavel?.id || '', responsavel: responsavel?.nome || '',
+            pontos: Number.isFinite(r.pontos) ? r.pontos : null, punicao: texto(r.punicao,200),
+            confirmadoEm: responsavel && config.contatos[responsavel.id]?.permissoes?.recompensas
+              ? compromissoRecompensa(pessoa.id,r) : null,
+            ...(podeConfirmar ? {versao:versaoRecompensa(r)} : {})
+          };
+        });
+        if (permissoes.recompensas) compartilhados.recompensas = Array.isArray(salvas) ? recompensas : rotina.recompensas || [];
         if (Object.keys(compartilhados).length) compartilhados.atualizadoEm = rotina.atualizadoEm || null;
-        return resposta(res,200,{papel:atual.papel,acompanhados:lista,telefone:atual.papel==='usuario'?atual.telefoneApoio||'':'',pessoas,pedidos,compartilhados,temCompartilhamento:atual.papel==='usuario' && membros.some(u => Object.values(config.contatos[u.id]?.permissoes || {}).some(Boolean))});
+        return resposta(res,200,{papel:atual.papel,acompanhados:lista,telefone:atual.papel==='usuario'?atual.telefoneApoio||'':'',pessoas,pedidos,compartilhados,...(atual.papel==='usuario' ? {recompensas} : {}),temCompartilhamento:atual.papel==='usuario' && membros.some(u => Object.values(config.contatos[u.id]?.permissoes || {}).some(Boolean))});
       }
       if (req.method === 'GET' && url.pathname === '/api/mimos') {
         const atual = sessao(req)?.usuario;
@@ -316,6 +330,29 @@ const servidor = http.createServer(async (req, res) => {
         const atual = sessao(req)?.usuario;
         if (!atual) return resposta(res,401,{erro:'Entre na sua conta.'});
         const membros = banco.usuarios.filter(u => u.papel === 'familiar' && temVinculo(u,atual.id));
+        if (url.pathname === '/api/apoio/confirmar-recompensa') {
+          const pessoaId = dados.pessoaId;
+          if (atual.papel !== 'familiar' || typeof pessoaId !== 'string' || !temVinculo(atual,pessoaId) ||
+              banco.apoio.configs[pessoaId]?.contatos[atual.id]?.permissoes?.recompensas !== true)
+            return resposta(res,403,{erro:'Você não tem permissão para confirmar esta recompensa.'});
+          const r = typeof dados.id === 'string' && dados.id && banco.estados[pessoaId]?.estado?.recompensas
+            ?.find(r => r?.id === dados.id && r.responsavel?.id === atual.id);
+          if (!r) return resposta(res,403,{erro:'Apenas o responsável pode confirmar esta recompensa.'});
+          const versao = versaoRecompensa(r);
+          if (dados.versao !== versao) return resposta(res,409,{erro:'A recompensa mudou. Atualize a tela e confira o novo combinado.'});
+          const chave = chaveRecompensa(pessoaId,r.id), anterior = banco.apoio.compromissos[chave];
+          if (anterior?.versao === versao) return resposta(res,200,{confirmadoEm:anterior.confirmadoEm});
+          const registro = {versao,confirmadoEm:Date.now()};
+          banco.apoio.compromissos[chave] = registro;
+          try {await gravar();} catch(e) {
+            if (banco.apoio.compromissos[chave] === registro) {
+              if (anterior) banco.apoio.compromissos[chave] = anterior;
+              else delete banco.apoio.compromissos[chave];
+            }
+            throw e;
+          }
+          return resposta(res,200,{confirmadoEm:registro.confirmadoEm});
+        }
         if (url.pathname === '/api/apoio/responder') {
           const pedido = [...banco.apoio.pedidos,...banco.alertasEmergencia].find(a => a.id === dados.id);
           if (!pedido || atual.papel !== 'familiar' || !temVinculo(atual,pedido.usuarioId) || !pedido.destinatarios.includes(atual.id)) return resposta(res,403,{erro:'Você não está vinculado a este pedido.'});

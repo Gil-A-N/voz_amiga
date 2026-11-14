@@ -345,6 +345,13 @@
     el.dataset.id = atributo;
     return el;
   };
+  let compromissos = [];
+  document.addEventListener('vozamiga:conta-alterada', () => { compromissos = []; });
+  document.addEventListener('vozamiga:compromissos-recompensa', e => {
+    if (JSON.stringify(compromissos) === JSON.stringify(e.detail)) return;
+    compromissos = e.detail;
+    if (porId('janelaRecompensas').open) renderizarRecompensas();
+  });
   const renderizarRecompensas = () => {
     const lista = porId('listaRecompensas');
     lista.replaceChildren();
@@ -357,6 +364,12 @@
       item.append(elemento('strong', '', recompensa.nome));
       item.append(elemento('small', '', `${formatarDia(recompensa.data)} · ${formatarPontos(recompensa.pontos)} pts exigidos · ${formatarPontos(pontos)} pts conquistados${recompensa.data < hojeISO() ? ' · data encerrada' : ''}`));
       item.append(elemento('small', '', recompensa.responsavel?.nome ? `Oferecida por: ${recompensa.responsavel.nome}${recompensa.responsavel.vinculo ? ' · ' + recompensa.responsavel.vinculo : ''}` : 'Quem oferece: ainda não escolhido'));
+      const compromisso = compromissos.find(r => r.id === recompensa.id && r.responsavelId === recompensa.responsavel?.id &&
+        r.nome === recompensa.nome && r.data === recompensa.data && r.pontos === recompensa.pontos && r.punicao === (recompensa.punicao || ''));
+      if (compromisso?.confirmadoEm) {
+        const aviso = elemento('p', 'confirmacao-salvamento', `✓ ${compromisso.responsavel} confirmou o compromisso.`);
+        aviso.dataset.estado = 'sucesso'; item.append(aviso);
+      } else if (recompensa.responsavel?.id) item.append(elemento('small', '', 'Aguardando confirmação do responsável.'));
       if (recompensa.punicao) item.append(elemento('small', '', `Punição combinada: ${recompensa.punicao}`));
       if (recompensa.naoCumpriu) item.append(elemento('p', '', recompensa.punicaoPaga ? '✓ Punição cumprida/paga' : `⚠️ Recompensa não entregue. ${recompensa.responsavel?.nome || 'A pessoa responsável'} deve cumprir: ${recompensa.punicao}`));
       const acoes = elemento('div', 'acoes-recompensa');

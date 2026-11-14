@@ -32,6 +32,10 @@
     .acoes-recompensa { flex-wrap: wrap; }
     #janelaRedeApoio { width: min(92vw, 720px); overflow-y: auto; }
     .pessoa-apoio, .pedido-apoio { padding: 16px; margin: 14px 0; border: 1px solid #b8d5ed; border-radius: 14px; background: #f2f8ff; }
+    .recompensa-apoio h4 { margin: 0 0 10px; font-size: 1.2em; overflow-wrap: anywhere; }
+    .recompensa-apoio p:not(.confirmacao-salvamento) { margin: 6px 0; overflow-wrap: anywhere; }
+    .recompensa-apoio button { width: 100%; min-height: 44px; margin-top: 10px; padding: 8px; border: 0; border-radius: 10px; background: #0964bd; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    .recompensa-apoio button:disabled { opacity: .65; }
     .pessoa-apoio strong { font-size: 1.3rem; display: block; }
     #janelaRedeApoio select { width:100%; min-height:44px; font:inherit; }
     #janelaRedeApoio a { display: inline-block; padding:12px; margin:6px; color:#173b78; font-weight:bold; }
@@ -524,9 +528,9 @@
 <p id="estadoNovaSenha" role="status" aria-live="polite"></p><button id="fecharRedefinirSenha" type="button">Fechar</button></dialog>
 
   <script src="sincronizacao.js"></script>
-  <script src="script-missoes-personalizadas.js?v=20261007-mimo1"></script>
+  <script src="script-missoes-personalizadas.js?v=20261007-mimo2"></script>
   <script src="emergencia.js?v=20261007-botoes1"></script>
-  <script src="rede-apoio.js?v=6"></script>
+  <script src="rede-apoio.js?v=7"></script>
   <script src="saude.js"></script>
   <script src="conta.js?v=multivinculo1"></script>
   <script src="recuperar-senha.js"></script>
