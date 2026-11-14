@@ -4,6 +4,7 @@
   const nome = n => String(n||'').trim().replace(/^./u,l=>l.toLocaleUpperCase('pt-BR'));
   const parentescos={'filha-filho':'Filha ou filho','neta-neto':'Neta ou neto',conjuge:'Cônjuge',cuidador:'Cuidador(a)',outro:'Outro'};
   let usuario=null,geracao=0,ocupado=false,modelo=null,pessoaSelecionada="",destinoMimo="";
+  const avisosContato=new Map();
   const estado=t=>{el('estadoRedeApoio').textContent=t;};
   const api=async(rota,dados)=>{
     if(rota==='/api/apoio' && usuario?.papel==='familiar' && pessoaSelecionada)rota+='?pessoa='+encodeURIComponent(pessoaSelecionada);
@@ -80,8 +81,24 @@
         const checks={};for(const [key,label] of [['missoes','Missões do dia'],['exames','Informações de exames (sem fotos)'],['recompensas','Recompensas e combinados']]){
           const check=criar('input');check.type='checkbox';check.checked=Boolean(p.permissoes?.[key]);checks[key]=check;const l=criar('label');l.append(check,document.createTextNode(' '+label));form.append(l);
         }
-        const salvar=criar('button','Salvar contato e permissões');salvar.type='submit';form.append(salvar);
-        form.addEventListener('submit',async e=>{e.preventDefault();const g=geracao;salvar.disabled=true;try{await api('/api/apoio/configurar',{id:p.id,telefone:campo.value,principal:principal.checked,permissoes:Object.fromEntries(Object.entries(checks).map(([k,c])=>[k,c.checked]))});if(g!==geracao)return;await carregar(true);await sincronizar();estado('Contato e permissões salvos.');}catch(e){if(g===geracao)estado(e.message);}finally{salvar.disabled=false;}});
+        const salvar=criar('button','Salvar contato e permissões');salvar.type='submit';
+        const aviso=criar('strong',avisosContato.get(p.id));aviso.setAttribute('role','status');form.append(salvar,aviso);
+        const informar=t=>{if(t)avisosContato.set(p.id,t);else avisosContato.delete(p.id);aviso.textContent=t;};
+        form.addEventListener('input',()=>informar(''));
+        form.addEventListener('submit',async e=>{
+          e.preventDefault();if(salvar.disabled)return;
+          const g=geracao;salvar.disabled=true;informar('Salvando...');
+          try{
+            await api('/api/apoio/configurar',{id:p.id,telefone:campo.value,principal:principal.checked,permissoes:Object.fromEntries(Object.entries(checks).map(([k,c])=>[k,c.checked]))});
+          }catch(e){
+            if(g===geracao)informar('Não foi possível salvar o contato e as permissões. '+e.message);
+            return;
+          }finally{salvar.disabled=false;}
+          if(g!==geracao)return;
+          informar('✓ Contato e permissões salvos com sucesso!');
+          await carregar(true);
+          if(g===geracao)sincronizar().catch(()=>{});
+        });
         card.append(form);
       }
       const combinadas=recompensas.filter(r=>(r.responsavel?.id||r.responsavelId)===p.id);
@@ -156,6 +173,6 @@
   el('selecionarPessoaApoio').addEventListener('change',()=>{pessoaSelecionada=el('selecionarPessoaApoio').value;geracao++;modelo=null;el('janelaMimo').close();el('estadoPainelFamiliar').textContent='Carregando pessoa selecionada...';document.dispatchEvent(new CustomEvent('vozamiga:pessoa-selecionada',{detail:null}));carregar(true);});
   document.addEventListener('vozamiga:vinculos-alterados',()=>carregar(true));
   el('formPedidoApoio').addEventListener('submit',async e=>{e.preventDefault();const g=geracao,botao=el('enviarPedidoApoio');botao.disabled=true;try{await api('/api/apoio/pedir',{tipo:el('tipoPedidoApoio').value,destinatario:el('destinatarioPedidoApoio').value,mensagem:el('mensagemPedidoApoio').value});if(g!==geracao)return;el('mensagemPedidoApoio').value='';await carregar(true);estado('Pedido registrado. Acompanhe as respostas no histórico.');}catch(e){if(g===geracao)estado(e.message);}finally{botao.disabled=false;}});
-  document.addEventListener('vozamiga:conta-alterada',e=>{usuario=e.detail||null;geracao++;modelo=null;pessoaSelecionada='';ajustarPerfil();el('formPedidoApoio').reset();if(el('janelaRedeApoio').open)el('janelaRedeApoio').close();el('pessoasRedeApoio').replaceChildren();el('historicoRedeApoio').replaceChildren();el('recompensasRedeApoio').replaceChildren();el('dadosCompartilhadosApoio').replaceChildren();el('formPedidoApoio').hidden=true;carregar(true).then(()=>sincronizar()).catch(()=>{});});
+  document.addEventListener('vozamiga:conta-alterada',e=>{usuario=e.detail||null;geracao++;modelo=null;avisosContato.clear();pessoaSelecionada='';ajustarPerfil();el('formPedidoApoio').reset();if(el('janelaRedeApoio').open)el('janelaRedeApoio').close();el('pessoasRedeApoio').replaceChildren();el('historicoRedeApoio').replaceChildren();el('recompensasRedeApoio').replaceChildren();el('dadosCompartilhadosApoio').replaceChildren();el('formPedidoApoio').hidden=true;carregar(true).then(()=>sincronizar()).catch(()=>{});});
   setInterval(()=>{if(usuario){if(el('janelaRedeApoio').open || usuario.papel==='familiar')carregar();sincronizar().catch(()=>{});}},10000);
 })();
